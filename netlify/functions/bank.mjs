@@ -126,6 +126,23 @@ function createBank(env){
       await store.setJ("cfg", next);
       return ok(next);
     }
+    if(route === "POST admin/create"){
+      const pseudo = String(body.pseudo || "").trim().replace(/\s+/g, " ");
+      const ck = keyOf(pseudo), pw = String(body.password || "");
+      if(!/^[\p{L}\p{N} ._-]{3,24}$/u.test(pseudo)) return err(400, "Le pseudo doit faire 3 à 24 caractères (lettres, chiffres, espace, point ou tiret).");
+      if(pw.length < 4 || pw.length > 100) return err(400, "Le mot de passe doit faire 4 caractères minimum.");
+      if(await store.getJ(uKey(ck))) return err(409, "Ce pseudo est déjà pris.");
+      const cfg = await cfgGet();
+      let acct;
+      do{ acct = "FA-" + (100000 + Math.floor(Math.random() * 900000)) }while(await store.getJ("a:" + acct));
+      const salt = rand(16);
+      const nu = {pseudo, role:"client", acct, salt, hash:await hashPw(salt, pw), sv:0,
+        bal:cfg.start, sav:0, loan:null, card:null, ops:[], created:now()};
+      if(cfg.start > 0) addOp(nu, "Cadeau de bienvenue", cfg.start);
+      await store.setJ(uKey(ck), nu);
+      await store.setJ("a:" + acct, ck);
+      return ok({ok:true});
+    }
     const k = keyOf(body.pseudo);
     const t = k === s.k ? s : {k, u:await store.getJ(uKey(k))};
     if(!t.u) return err(404, "Compte introuvable.");
