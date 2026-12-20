@@ -1432,7 +1432,7 @@ $("rbFind").onclick = async function(){
   setMsg("rbMsg", "Recherche…");
   var r = await api("POST", "roblox/lookup", {name:name});
   if(r.status !== 200){ setMsg("rbMsg", r.json.error || "Impossible de joindre Roblox. Réessaie."); return }
-  rbCand = r.json; rbCode = "ravolute-" + Math.random().toString(36).slice(2, 8);
+  rbCand = r.json; rbCode = String(100000 + Math.floor(Math.random() * 900000));
   $("rbFound").textContent = "Joueur trouvé : " + r.json.displayName + " (@" + r.json.name + ")";
   $("rbCode").textContent = rbCode; $("rbStep").hidden = false; setMsg("rbMsg", "");
 };
