@@ -1430,26 +1430,18 @@ $("rbFind").onclick = async function(){
   var name = $("rbName").value.trim();
   if(!name){ setMsg("rbMsg", "Entre ton pseudo Roblox."); return }
   setMsg("rbMsg", "Recherche…");
-  try{
-    var r = await fetch(RB_USERS + "/v1/usernames/users", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({usernames:[name], excludeBannedUsers:true})});
-    var u = ((await r.json()).data || [])[0];
-    if(!u){ setMsg("rbMsg", "Aucun joueur Roblox trouvé avec ce pseudo."); return }
-    rbCand = u; rbCode = "ravolute-" + Math.random().toString(36).slice(2, 8);
-    $("rbFound").textContent = "Joueur trouvé : " + u.displayName + " (@" + u.name + ")";
-    $("rbCode").textContent = rbCode; $("rbStep").hidden = false; setMsg("rbMsg", "");
-  }catch(e){ setMsg("rbMsg", "Impossible de joindre Roblox. Réessaie.") }
+  var r = await api("POST", "roblox/lookup", {name:name});
+  if(r.status !== 200){ setMsg("rbMsg", r.json.error || "Impossible de joindre Roblox. Réessaie."); return }
+  rbCand = r.json; rbCode = "ravolute-" + Math.random().toString(36).slice(2, 8);
+  $("rbFound").textContent = "Joueur trouvé : " + r.json.displayName + " (@" + r.json.name + ")";
+  $("rbCode").textContent = rbCode; $("rbStep").hidden = false; setMsg("rbMsg", "");
 };
 $("rbCheck").onclick = async function(){
   if(!rbCand) return;
   setMsg("rbMsg", "Vérification…");
-  try{
-    var u = await (await fetch(RB_USERS + "/v1/users/" + rbCand.id, {cache:"no-store"})).json();
-    if(String(u.description || "").indexOf(rbCode) < 0){ setMsg("rbMsg", "Code introuvable dans ta description. Enregistre-la sur Roblox puis réessaie."); return }
-    var t = await (await fetch(RB_THUMBS + "/v1/users/avatar-headshot?userIds=" + rbCand.id + "&size=150x150&format=Png&isCircular=false")).json();
-    var img = t.data && t.data[0] && t.data[0].imageUrl;
-    if(!img){ setMsg("rbMsg", "Skin introuvable. Réessaie dans un instant."); return }
-    if(await saveLink("rb", {id:String(rbCand.id), name:u.name, display:u.displayName || u.name, avatar:img})){ $("rbModal").hidden = true; toast("Roblox lié ✓"); enforceLinks() }
-  }catch(e){ setMsg("rbMsg", "Impossible de joindre Roblox. Réessaie.") }
+  var r = await api("POST", "roblox/check", {id:rbCand.id, code:rbCode});
+  if(r.status !== 200){ setMsg("rbMsg", r.json.error || "Impossible de joindre Roblox. Réessaie."); return }
+  if(await saveLink("rb", r.json)){ $("rbModal").hidden = true; toast("Roblox lié ✓"); enforceLinks() }
 };
 $("dcBtn").onclick = async function(){
   if(!DISCORD_CLIENT_ID){ toast("Discord pas encore configuré (ID d'application manquant)."); return }
