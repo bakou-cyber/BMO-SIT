@@ -190,6 +190,28 @@ button.avatar{cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
 .menu .out .mi2{color:var(--bad)}
 .me{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
 .avatar.img{background-size:cover;background-position:center;color:transparent}
+.adm-back{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:.2rem 0 .8rem}
+.ad-hero{border-radius:24px;padding:1.3rem;color:#e8eef9;background:linear-gradient(150deg,#0f2a55,#081226 70%);border:1px solid #1c3566}
+.ad-hero small{letter-spacing:.08em;color:#9db2d6;font-size:.85rem}
+.ad-hero h1{margin:.2rem 0 .4rem;font-size:2rem;color:#fff}
+.ad-hero p{margin:0 0 1rem;color:#aebbd4}
+.ad-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.ad-stat{border-radius:16px;padding:.8rem;background:#060d1c;border:1px solid #1c3566;border-bottom:3px solid var(--c,#2f6bff)}
+.ad-stat span{display:block;font-size:.8rem;color:#aebbd4}.ad-stat b{font-size:1.9rem;color:#fff}
+.ad-bar{display:flex;gap:.6rem;margin:1rem 0 .7rem}.ad-bar .inp{flex:1;margin:0;min-width:0}
+.ad-sort{flex:none;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:14px;padding:0 .9rem;font:inherit;font-weight:700;cursor:pointer}
+.ad-new{border:0;border-radius:14px;padding:.8rem 1.3rem;background:var(--ink);color:var(--bg);font:inherit;font-weight:800;cursor:pointer;margin-bottom:1rem}
+.ad-list{border-radius:20px;overflow:hidden;background:#07101f;color:#eaf0fb;border:1px solid #14233d}
+.ad-head{padding:.9rem 1.1rem;font-size:.8rem;letter-spacing:.14em;font-weight:800;color:#9db2d6;background:#050b17}
+.ad-row{display:flex;align-items:center;gap:.8rem;width:100%;padding:.9rem 1.1rem;border:0;border-top:1px solid #14233d;background:none;color:inherit;font:inherit;text-align:left}
+button.ad-row{cursor:pointer}
+.ad-row .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#0e2740;color:#5cc8ff}
+.ad-row .ic svg{width:22px;height:22px}
+.ad-row .mid{flex:1;min-width:0}.ad-row .mid b{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:1.05rem}
+.ad-row .mid small{display:block;color:#9db2d6;overflow-wrap:anywhere}
+.ad-row .end{color:#9db2d6;text-align:right;font-size:.95rem;white-space:nowrap}
+.ad-badge{font-size:.7rem;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:.15rem .55rem;color:#f2c94c;background:#3a2a0a;border:1px solid #6b4f12}
+.ad-row .avatar{width:46px;height:46px}
 .links{margin:.2rem 0 1rem;display:grid;gap:.6rem}
 .lrow{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .lrow .avatar{width:40px;height:40px;font-size:.9rem}.lrow div{flex:1;min-width:0}.lrow b{display:block}.lrow small{color:var(--muted);overflow-wrap:anywhere}
@@ -429,32 +451,31 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </main>
 
   <main class="page" id="pageAdmin" hidden>
-    <div class="hello">
-      <button class="link" data-go="more" type="button">‹ Retour au profil</button>
-      <p class="date">Réservé aux administrateurs</p>
+    <button class="adm-back" data-go="more" type="button">‹ Retour au profil</button>
+    <section class="ad-hero">
+      <small>ESPACE RÉSERVÉ</small>
       <h1>Administration</h1>
+      <p>Comptes, liaisons Roblox et Discord, réglages de la banque au même endroit.</p>
+      <div class="ad-stats">
+        <div class="ad-stat" style="--c:#2f9bff"><span>Comptes</span><b id="stN">0</b></div>
+        <div class="ad-stat" style="--c:#f59f3a"><span>Admins</span><b id="stA">0</b></div>
+        <div class="ad-stat" style="--c:#3ecf6e"><span>Liés</span><b id="stL">0</b></div>
+      </div>
+    </section>
+    <div class="ad-bar">
+      <input class="inp" id="aSearch" type="text" placeholder="Rechercher un joueur…" autocapitalize="none" aria-label="Rechercher un compte">
+      <button class="ad-sort" id="aSort" type="button">↑ Nom A → Z</button>
     </div>
-
-    <section class="card">
-      <h2>Comptes</h2>
-      <input class="inp" id="aSearch" type="text" placeholder="Rechercher un pseudo ou un numéro" autocapitalize="none" aria-label="Rechercher un compte">
-      <div class="rows" id="aRows"></div>
-      <p class="msg" id="aMsg" role="alert"></p>
+    <button class="ad-new" id="aNew" type="button">＋ Créer un compte</button>
+    <section class="ad-list">
+      <div class="ad-head">RUBRIQUES</div>
+      <button class="ad-row" id="rbCfg" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="mid"><b>Réglages de la banque</b></span><span class="end" id="rbCfgH"></span></button>
+      <button class="ad-row" id="rbUnl" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></span><span class="mid"><b>Comptes à lier</b></span><span class="end" id="rbUnlH"></span></button>
+      <div class="ad-row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/></svg></span><span class="mid"><b>Argent en circulation</b></span><span class="end" id="rbMoneyH"></span></div>
+      <div class="ad-head" id="aTitle">COMPTES</div>
+      <div id="aRows"></div>
     </section>
-
-    <section class="card">
-      <h2>Réglages de la banque</h2>
-      <form id="cfgForm">
-        <div class="grid2">
-          <div><label class="fl" for="gStart">Solde de départ ($)</label><input class="inp" id="gStart" type="number" inputmode="numeric" min="0" step="1"></div>
-          <div><label class="fl" for="gMax">Prêt maximum ($)</label><input class="inp" id="gMax" type="number" inputmode="numeric" min="100" step="1"></div>
-          <div><label class="fl" for="gSav">Intérêts de l'épargne (% par jour)</label><input class="inp" id="gSav" type="number" inputmode="decimal" min="0" max="50" step="0.1"></div>
-          <div><label class="fl" for="gLoan">Taux des prêts (% par an)</label><input class="inp" id="gLoan" type="number" inputmode="decimal" min="0" max="100" step="0.1"></div>
-        </div>
-        <button class="btn main" type="submit">Enregistrer les réglages</button>
-        <p class="msg" id="gMsg" role="alert"></p>
-      </form>
-    </section>
+    <p class="msg" id="aMsg" role="alert"></p>
   </main>
 
 
@@ -572,6 +593,37 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 
   <!-- Administration : un compte -->
+  <div class="modal" id="cfgModal" role="dialog" aria-modal="true" aria-label="Réglages de la banque" hidden>
+    <div class="sheet">
+      <h2>Réglages de la banque</h2>
+      <form id="cfgForm">
+        <div class="grid2">
+          <div><label class="fl" for="gStart">Solde de départ ($)</label><input class="inp" id="gStart" type="number" inputmode="numeric" min="0" step="1"></div>
+          <div><label class="fl" for="gMax">Prêt maximum ($)</label><input class="inp" id="gMax" type="number" inputmode="numeric" min="100" step="1"></div>
+          <div><label class="fl" for="gSav">Intérêts de l'épargne (% par jour)</label><input class="inp" id="gSav" type="number" inputmode="decimal" min="0" max="50" step="0.1"></div>
+          <div><label class="fl" for="gLoan">Taux des prêts (% par an)</label><input class="inp" id="gLoan" type="number" inputmode="decimal" min="0" max="100" step="0.1"></div>
+        </div>
+        <button class="btn main" type="submit">Enregistrer les réglages</button>
+        <p class="msg" id="gMsg" role="alert"></p>
+      </form>
+      <button class="btn" data-close type="button">Fermer</button>
+    </div>
+  </div>
+
+  <div class="modal" id="newModal" role="dialog" aria-modal="true" aria-label="Créer un compte" hidden>
+    <div class="sheet">
+      <h2>Créer un compte</h2>
+      <label class="fl" for="nUser">Pseudo</label>
+      <input class="inp" id="nUser" type="text" autocapitalize="none" autocomplete="off">
+      <label class="fl" for="nPass">Mot de passe</label>
+      <input class="inp" id="nPass" type="text" autocapitalize="none" autocomplete="off" placeholder="4 caractères minimum">
+      <p class="note">Le joueur devra lier son Roblox (et Discord) à sa première connexion.</p>
+      <button class="btn main" id="nGo" type="button">Créer</button>
+      <p class="msg" id="nMsg" role="alert"></p>
+      <button class="btn" data-close type="button">Fermer</button>
+    </div>
+  </div>
+
   <div class="modal" id="admModal" role="dialog" aria-modal="true" aria-label="Gérer un compte" hidden>
     <div class="sheet">
       <h2 id="xTitle"></h2>
@@ -580,6 +632,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="fact"><span>Épargne</span><b id="xSav"></b></div>
         <div class="fact"><span>Numéro</span><b id="xAcct"></b></div>
         <div class="fact"><span>Prêt</span><b id="xLoan"></b></div>
+        <div class="fact"><span>Roblox</span><b id="xRb"></b></div>
+        <div class="fact"><span>Discord</span><b id="xDc"></b></div>
       </div>
       <div class="cut">
         <h3>Donner ou retirer de l'argent</h3>
@@ -736,6 +790,23 @@ function createBank(env){
       const next = {start, maxLoan, savRate:savPct / 100, loanRate:loanPct / 100};
       await store.setJ("cfg", next);
       return ok(next);
+    }
+    if(route === "POST admin/create"){
+      const pseudo = String(body.pseudo || "").trim().replace(/\s+/g, " ");
+      const ck = keyOf(pseudo), pw = String(body.password || "");
+      if(!/^[\p{L}\p{N} ._-]{3,24}$/u.test(pseudo)) return err(400, "Le pseudo doit faire 3 à 24 caractères (lettres, chiffres, espace, point ou tiret).");
+      if(pw.length < 4 || pw.length > 100) return err(400, "Le mot de passe doit faire 4 caractères minimum.");
+      if(await store.getJ(uKey(ck))) return err(409, "Ce pseudo est déjà pris.");
+      const cfg = await cfgGet();
+      let acct;
+      do{ acct = "FA-" + (100000 + Math.floor(Math.random() * 900000)) }while(await store.getJ("a:" + acct));
+      const salt = rand(16);
+      const nu = {pseudo, role:"client", acct, salt, hash:await hashPw(salt, pw), sv:0,
+        bal:cfg.start, sav:0, loan:null, card:null, ops:[], created:now()};
+      if(cfg.start > 0) addOp(nu, "Cadeau de bienvenue", cfg.start);
+      await store.setJ(uKey(ck), nu);
+      await store.setJ("a:" + acct, ck);
+      return ok({ok:true});
     }
     const k = keyOf(body.pseudo);
     const t = k === s.k ? s : {k, u:await store.getJ(uKey(k))};
@@ -1280,23 +1351,54 @@ async function loadAdmin(){
     $("gLoan").value = Math.round(CFG.loanRate * 1000) / 10;
   }
 }
+var aSortI = 0, aOnlyUnl = false;
+var SORTS = [["↑ Nom A → Z", function(x, y){ return x.pseudo.localeCompare(y.pseudo) }], ["↓ Nom Z → A", function(x, y){ return y.pseudo.localeCompare(x.pseudo) }],
+  ["↓ Solde", function(x, y){ return (y.bal + y.sav) - (x.bal + x.sav) }], ["↑ Solde", function(x, y){ return (x.bal + x.sav) - (y.bal + y.sav) }]];
+function isLinked(u){ return !!u.rb && (!DISCORD_CLIENT_ID || !!u.dc) }
 function renderAdmin(){
   var q = $("aSearch").value.trim().toLowerCase();
   var box = $("aRows");
   box.innerHTML = "";
-  var list = ADM.filter(function(u){ return !q || u.pseudo.toLowerCase().indexOf(q) >= 0 || u.acct.toLowerCase().indexOf(q) >= 0 || (u.rb && u.rb.name.toLowerCase().indexOf(q) >= 0) || (u.dc && u.dc.name.toLowerCase().indexOf(q) >= 0) });
-  if(!list.length){ box.innerHTML = '<p class="empty">Aucun compte trouvé.</p>'; return }
+  var unl = ADM.filter(function(u){ return !isLinked(u) }).length, total = 0;
+  ADM.forEach(function(u){ total += u.bal + u.sav });
+  $("stN").textContent = ADM.length;
+  $("stA").textContent = ADM.filter(function(u){ return u.role === "admin" }).length;
+  $("stL").textContent = ADM.length - unl;
+  $("rbCfgH").textContent = "départ " + money(CFG.start);
+  $("rbUnlH").textContent = aOnlyUnl ? "filtre actif ✓" : unl + " à lier";
+  $("rbMoneyH").textContent = money(total);
+  $("aSort").textContent = SORTS[aSortI][0];
+  $("aTitle").textContent = (aOnlyUnl ? "À LIER" : "COMPTES") + " · " + SORTS[aSortI][0].slice(2).toUpperCase();
+  var list = ADM.filter(function(u){
+    if(aOnlyUnl && isLinked(u)) return false;
+    return !q || u.pseudo.toLowerCase().indexOf(q) >= 0 || u.acct.toLowerCase().indexOf(q) >= 0 || (u.rb && u.rb.name.toLowerCase().indexOf(q) >= 0) || (u.dc && u.dc.name.toLowerCase().indexOf(q) >= 0);
+  }).sort(SORTS[aSortI][1]);
+  if(!list.length){ box.innerHTML = '<div class="ad-row"><span class="mid"><small>Aucun compte trouvé.</small></span></div>'; return }
   list.forEach(function(u){
     var b = document.createElement("button");
-    b.type = "button"; b.className = "rowb";
-    b.innerHTML = '<div><b></b>' + (u.role === "admin" ? '<span class="badge">ADMIN</span>' : '') + '<small></small></div><span class="r"></span>';
-    b.querySelector("b").textContent = u.pseudo;
-    b.querySelector("small").textContent = u.acct + (u.rb ? " · Roblox : " + u.rb.name : "") + (u.dc ? " · Discord : " + u.dc.name : "");
-    b.querySelector(".r").textContent = money(u.bal);
+    b.type = "button"; b.className = "ad-row";
+    b.innerHTML = '<span class="avatar"></span><span class="mid"><b><span class="nm"></span>' + (u.role === "admin" ? '<span class="ad-badge">ADMIN</span>' : '') + '</b><small></small></span><span class="end"></span>';
+    setAv(b.querySelector(".avatar"), u.rb || u.dc, u.pseudo.charAt(0).toUpperCase());
+    b.querySelector(".nm").textContent = u.pseudo;
+    var l = [];
+    if(u.rb) l.push("Roblox : " + u.rb.name);
+    if(u.dc) l.push("Discord : " + u.dc.name);
+    b.querySelector("small").textContent = l.length ? l.join(" · ") : "Aucune liaison";
+    b.querySelector(".end").textContent = money(u.bal);
     b.onclick = function(){ openAdminUser(u.pseudo) };
     box.appendChild(b);
   });
 }
+$("aSort").onclick = function(){ aSortI = (aSortI + 1) % SORTS.length; renderAdmin() };
+$("rbUnl").onclick = function(){ aOnlyUnl = !aOnlyUnl; renderAdmin() };
+$("rbCfg").onclick = function(){ setMsg("gMsg", ""); openModal("cfgModal") };
+$("aNew").onclick = function(){ $("nUser").value = ""; $("nPass").value = ""; setMsg("nMsg", ""); openModal("newModal") };
+$("nGo").onclick = async function(){
+  var r = await api("POST", "admin/create", {pseudo:$("nUser").value, password:$("nPass").value});
+  if(r.status === 401){ toAuth("Session expirée. Reconnecte-toi."); return }
+  if(r.status !== 200){ setMsg("nMsg", r.json.error || "Erreur."); return }
+  closeModal($("newModal")); toast("Compte créé"); loadAdmin();
+};
 $("aSearch").addEventListener("input", renderAdmin);
 
 function openAdminUser(pseudo){
@@ -1308,6 +1410,8 @@ function openAdminUser(pseudo){
   $("xSav").textContent = money(u.sav);
   $("xAcct").textContent = u.acct;
   $("xLoan").textContent = u.loan ? "En cours" : "Aucun";
+  $("xRb").textContent = u.rb ? "@" + u.rb.name : "Non lié";
+  $("xDc").textContent = u.dc ? "@" + u.dc.name : "Non lié";
   $("xAmt").value = ""; $("xLabel").value = ""; $("xPass").value = "";
   $("xRole").textContent = u.role === "admin" ? "Repasser en client" : "Passer administrateur";
   $("xDelete").textContent = "Supprimer le compte";
