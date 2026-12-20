@@ -489,9 +489,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <button class="btn main" id="rbFind" type="button">Rechercher</button>
       <div id="rbStep" hidden>
         <p class="note" id="rbFound"></p>
-        <p class="note">Pour prouver que ce compte est le tien, colle ce code dans la description (« À propos ») de ton profil Roblox, enregistre, puis clique sur Vérifier.</p>
-        <div class="code" id="rbCode"></div>
-        <button class="btn main" id="rbCheck" type="button">Vérifier</button>
+        <button class="btn main" id="rbCheck" type="button">Lier ce compte</button>
       </div>
       <p class="msg" id="rbMsg" role="alert"></p>
       <button class="btn" id="rbClose" data-close type="button">Fermer</button>
@@ -1403,7 +1401,7 @@ $("logout").onclick = async function(){
 /* Comptes liés : Roblox (code dans la description) et Discord (OAuth) */
 var DISCORD_CLIENT_ID = "1584201197235994737"; /* À remplir : ID de ton application sur discord.com/developers */
 var RB_USERS = "https://users.roproxy.com", RB_THUMBS = "https://thumbnails.roproxy.com";
-var rbCand = null, rbCode = "";
+var rbCand = null;
 function setAv(el, link, fallback){
   if(link && link.avatar){ el.style.backgroundImage = 'url("' + link.avatar.replace(/"/g, "") + '")'; el.classList.add("img"); el.textContent = "" }
   else { el.style.backgroundImage = ""; el.classList.remove("img"); el.textContent = fallback }
@@ -1427,21 +1425,18 @@ $("rbBtn").onclick = async function(){
   openRb(false);
 };
 $("rbFind").onclick = async function(){
-  var name = $("rbName").value.trim();
+  var name = $("rbName").value.trim().replace(/^@/, "");
   if(!name){ setMsg("rbMsg", "Entre ton pseudo Roblox."); return }
-  setMsg("rbMsg", "Recherche…");
+  setMsg("rbMsg", "Recherche…"); $("rbStep").hidden = true;
   var r = await api("POST", "roblox/lookup", {name:name});
   if(r.status !== 200){ setMsg("rbMsg", r.json.error || "Impossible de joindre Roblox. Réessaie."); return }
-  rbCand = r.json; rbCode = String(100000 + Math.floor(Math.random() * 900000));
+  rbCand = r.json;
   $("rbFound").textContent = "Joueur trouvé : " + r.json.displayName + " (@" + r.json.name + ")";
-  $("rbCode").textContent = rbCode; $("rbStep").hidden = false; setMsg("rbMsg", "");
+  $("rbStep").hidden = false; setMsg("rbMsg", "");
 };
 $("rbCheck").onclick = async function(){
   if(!rbCand) return;
-  setMsg("rbMsg", "Vérification…");
-  var r = await api("POST", "roblox/check", {id:rbCand.id, code:rbCode});
-  if(r.status !== 200){ setMsg("rbMsg", r.json.error || "Impossible de joindre Roblox. Réessaie."); return }
-  if(await saveLink("rb", r.json)){ $("rbModal").hidden = true; toast("Roblox lié ✓"); enforceLinks() }
+  if(await saveLink("rb", {id:rbCand.id, name:rbCand.name, display:rbCand.displayName, avatar:rbCand.avatar})){ $("rbModal").hidden = true; toast("Roblox lié ✓"); enforceLinks() }
 };
 $("dcBtn").onclick = async function(){
   if(!DISCORD_CLIENT_ID){ toast("Discord pas encore configuré (ID d'application manquant)."); return }
