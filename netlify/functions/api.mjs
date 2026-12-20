@@ -40,9 +40,19 @@ async function roblox(path, body, token) {
     if (path === "roblox/check") {
       const id = String(body.id || ""), code = String(body.code || "");
       if (!/^\d{1,20}$/.test(id) || !code) return J(400, { error: "Données invalides." });
-      const u = await rbJson("https://users.roblox.com/v1/users/" + id);
-      if (String(u.description || "").indexOf(code) < 0)
-        return J(400, { error: "Code introuvable dans ta description. Enregistre-la sur Roblox puis réessaie." });
+      const bust = "?nocache=" + Date.now() + Math.floor(Math.random() * 1e6);
+      const hdr = { headers: { "cache-control": "no-cache", pragma: "no-cache" } };
+      let u = null, found = false;
+      for (const base of ["https://users.roblox.com", "https://users.roproxy.com"]) {
+        try {
+          const x = await rbJson(base + "/v1/users/" + id + bust, hdr);
+          if (!u) u = x;
+          if (String(x.description || "").replace(/\s+/g, "").indexOf(code) >= 0) { u = x; found = true; break; }
+        } catch (e) {}
+      }
+      if (!u) throw new Error("rb");
+      if (!found)
+        return J(400, { error: "Code introuvable dans ta description. Vérifie qu'il est bien enregistré sur Roblox, attends 1 minute (Roblox met à jour avec un délai) puis réessaie." });
       const t = await rbJson("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + id + "&size=150x150&format=Png&isCircular=false");
       const img = t.data && t.data[0] && t.data[0].imageUrl;
       if (!img) return J(502, { error: "Skin introuvable. Réessaie dans un instant." });
