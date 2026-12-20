@@ -1,0 +1,1512 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ravolute</title>
+<meta name="claude:search" content="Appli bancaire mobile d'une ville roleplay, Ravolute. Connexion et ouverture de compte, puis barre d'onglets en bas : accueil avec solde masquable, comptes et historique par jour, virements entre joueurs, carte bancaire, profil. Épargne avec intérêts par jour, prêts, espace administrateur. Bleu nuit, façon application de néobanque.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Concept : un intranet de banque pour une ville RP. Bandeau bleu nuit, cartes à titre barré de bleu, compteurs avec filet de couleur en bas. */
+:root{
+  --bg:#edf0f5; --panel:#ffffff; --field:#f6f8fc; --ink:#0d1930; --muted:#586580; --line:#d8deea;
+  --hdr:#0a1f4d; --hdr-ink:#ffffff; --hdr-line:rgba(255,255,255,.18);
+  --accent:#1b4fd8; --accent-ink:#ffffff; --gold:#f2c94c;
+  --ok:#0f7a45; --bad:#b3202f;
+  --c1:#0a90d6; --c2:#5a63e0; --c3:#d9730d; --c4:#0f7a45;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#040b18; --panel:#07101f; --field:#050d1b; --ink:#f4f6fb; --muted:#8e9ab0; --line:#14233d;
+  --hdr:#030816; --hdr-ink:#f4f6fb; --hdr-line:#14233d;
+  --accent:#2f6bff; --accent-ink:#ffffff;
+  --ok:#3ddc84; --bad:#ff7b8a;
+  --c1:#2fb8ff; --c2:#7c83f5; --c3:#ff9a3c; --c4:#3ddc84; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#040b18; --panel:#07101f; --field:#050d1b; --ink:#f4f6fb; --muted:#8e9ab0; --line:#14233d;
+  --hdr:#030816; --hdr-ink:#f4f6fb; --hdr-line:#14233d;
+  --accent:#2f6bff; --accent-ink:#ffffff;
+  --ok:#3ddc84; --bad:#ff7b8a;
+  --c1:#2fb8ff; --c2:#7c83f5; --c3:#ff9a3c; --c4:#3ddc84; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;min-height:100vh}
+p{margin:0}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:800}
+button{font-family:inherit}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Page de connexion */
+.auth{max-width:460px;margin:0 auto;padding:clamp(2rem,8vh,4.5rem) max(16px,env(safe-area-inset-left,0px)) 2rem max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;justify-content:center;gap:.8rem}
+.shield{flex:none;width:44px;height:48px}
+.bname{font-size:1.7rem;font-weight:800}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:1.4rem;margin-top:1.8rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:.3rem;margin-bottom:1.5rem}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:1rem;padding:.8rem .4rem;border-radius:12px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.panel h1{font-size:clamp(1.7rem,7vw,2.1rem);margin-bottom:.5rem}
+.sub{color:var(--muted);margin-bottom:1.2rem}
+.fl{display:block;font-weight:600;margin:1rem 0 .4rem}
+.inp{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:.95rem 1rem;font:500 1rem var(--font)}
+.inp:focus{border-color:var(--accent)}
+.btn{display:block;width:100%;margin-top:1.2rem;padding:.95rem;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer;text-align:center}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.sm{display:inline-block;width:auto;margin:0;padding:.55rem 1rem;font-size:.9rem}
+.btn[disabled]{opacity:.6;cursor:wait}
+.msg{margin-top:.9rem;font-weight:600;min-height:1.4em;color:var(--bad);overflow-wrap:anywhere}
+.msg.ok{color:var(--ok)}
+.note{margin-top:1rem;font-size:.88rem;color:var(--muted)}
+.fine{text-align:center;color:var(--muted);font-size:.8rem;margin-top:1.4rem}
+
+
+/* Administration */
+.rows{display:grid;gap:.55rem;margin-top:1rem}
+.rowb{display:flex;justify-content:space-between;gap:1rem;align-items:center;width:100%;text-align:left;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:.75rem 1rem;cursor:pointer;font:inherit}
+.rowb:hover{border-color:var(--accent)}
+.rowb small{display:block;color:var(--muted)}
+.rowb .r{text-align:right;font-weight:700;white-space:nowrap}
+.badge{display:inline-block;margin-left:.4rem;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:.05rem .45rem;font-size:.7rem;font-weight:800;letter-spacing:.08em;vertical-align:middle}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.9rem}
+.grid2 .fl{margin-top:0}
+.cut{border-top:1px solid var(--line);margin-top:1.3rem;padding-top:1.1rem}
+.cut h3{font-size:1.05rem;margin-bottom:.6rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:1.3rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card h2{font-size:1.3rem;margin-bottom:1rem;padding-left:.85rem;border-left:4px solid var(--accent)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:1.1rem;color:var(--muted)}
+
+/* ===== Appli ===== */
+:root{--glow:#cfdcfb;--shadow:0 10px 28px rgba(13,25,48,.08);--tab:rgba(255,255,255,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#0f2a5c;--shadow:0 12px 32px rgba(0,0,0,.45);--tab:rgba(7,16,31,.92)}}
+:root[data-theme="dark"]{--glow:#0f2a5c;--shadow:0 12px 32px rgba(0,0,0,.45);--tab:rgba(7,16,31,.92)}
+body{background:radial-gradient(80% 46% at 50% -8%,var(--glow),transparent 72%) var(--bg);background-repeat:no-repeat}
+.panel,.sheet{box-shadow:var(--shadow)}
+.bname{letter-spacing:-.01em}
+.auth .shield{width:56px;height:60px;filter:drop-shadow(0 6px 14px rgba(27,79,216,.4))}
+.panel h1{letter-spacing:-.015em}
+.btn.main{box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent)}
+.seg button[aria-selected="true"]{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent)}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:none}
+
+#app{--col:560px}
+#app::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:12;background:var(--hdr)}
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--hdr);color:var(--hdr-ink)}
+.bar{max-width:var(--col);margin:0 auto;display:flex;align-items:center;gap:.7rem;padding-block:.7rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar .shield{width:30px;height:33px}
+.bar .grow{flex:1;min-width:0}
+.bar .grow b{display:block;font-size:1.1rem;font-weight:800;line-height:1.1}
+.bar .grow span{display:block;font-size:.82rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{flex:none;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;border:0;font-size:1rem;font-family:inherit}
+button.avatar{cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.pillad{flex:none;background:var(--gold);color:#161205;font-weight:800;font-size:.7rem;letter-spacing:.12em;padding:.35rem .6rem;border-radius:8px}
+
+.page{max-width:var(--col);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.hello{padding-block:1.3rem .9rem}
+.hello .date{color:var(--muted);font-size:.92rem}
+.hello .date::first-letter{text-transform:uppercase}
+.hello h1{font-size:clamp(1.8rem,8vw,2.3rem);margin:.2rem 0 0;letter-spacing:-.02em}
+.hello em{font-style:normal;color:var(--accent)}
+.ptitle{font-size:1.9rem;letter-spacing:-.02em;padding-block:1.3rem .9rem}
+.sec{font-size:1.1rem;margin:0}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1.5rem 0 .7rem}
+.link{border:0;background:none;color:var(--accent);font:600 .92rem var(--font);cursor:pointer;padding:.3rem 0}
+
+.wealth{position:relative;overflow:hidden;border-radius:26px;padding:1.3rem 1.4rem 1.4rem;color:#f4f6fb;background:radial-gradient(120% 140% at 100% 0%,rgba(47,107,255,.85) 0%,transparent 55%),linear-gradient(135deg,#0d2a6e,#081533 72%);box-shadow:var(--shadow)}
+.wealth::after{content:"";position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 56px rgba(255,255,255,.03);pointer-events:none}
+.wrow{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.wealth .lab{font-size:.85rem;opacity:.8;letter-spacing:.08em;text-transform:uppercase}
+.eye{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+.eye svg{width:20px;height:20px}
+.wealth .big{position:relative;z-index:1;font-size:clamp(2.4rem,11vw,3.3rem);font-weight:800;line-height:1.1;margin:.5rem 0 .3rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.wealth .sub{position:relative;z-index:1;margin:0;font-size:.92rem;color:#e4eaf8}
+
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.3rem 0 .2rem}
+.qa button{background:none;border:0;display:grid;justify-items:center;gap:.45rem;color:var(--ink);font-weight:600;font-size:.8rem;cursor:pointer;padding:0}
+.qa .c{width:58px;height:58px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);box-shadow:var(--shadow)}
+.qa svg{width:24px;height:24px}
+.qa button:active .c{background:var(--field)}
+
+.banner{display:flex;align-items:center;gap:.9rem;justify-content:space-between;margin-top:1.2rem;padding:.9rem 1rem;border-radius:18px;background:color-mix(in srgb,var(--c3) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--c3) 40%,var(--line))}
+.banner b{display:block}
+.banner small{color:var(--muted)}
+.banner .btn{flex:none}
+
+.accs{display:grid;gap:.7rem}
+.acc{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:.95rem 1rem;color:var(--ink);cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+.acc .ic2{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--col) 15%,transparent);color:var(--col)}
+.acc .ic2 svg{width:24px;height:24px}
+.acc .mid{flex:1;min-width:0}
+.acc .mid b{display:block}
+.acc .mid small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .amt{font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:1.1rem 1.2rem;box-shadow:var(--shadow);border-top:4px solid var(--col)}
+.acard .top{display:flex;justify-content:space-between;gap:1rem;align-items:center;color:var(--muted);font-weight:600}
+.acard .big2{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:.25rem 0;overflow-wrap:anywhere}
+.acard .row2{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+.acard .row2 b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:.4rem .8rem;font:600 .85rem var(--font);cursor:pointer}
+.pill svg{width:15px;height:15px}
+
+.chips{display:flex;gap:.5rem;margin-bottom:.4rem}
+.chips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:.45rem .95rem;font:600 .9rem var(--font);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.day{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 .45rem;text-transform:uppercase}
+.ops{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.ops li{display:flex;align-items:center;gap:.85rem;padding:.8rem 1rem}
+.ops li+li{border-top:1px solid var(--line)}
+.ops li>div{flex:1;min-width:0}
+.ops .t{display:block;font-weight:600;overflow-wrap:anywhere}
+.ops small{display:block;color:var(--muted);font-size:.82rem}
+.ops .pos{color:var(--ok);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ops .neg{color:var(--ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ops .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.ops .ic.neg{background:var(--field);color:var(--muted)}
+.ops .ic svg{width:20px;height:20px}
+.ops .empty{display:block;border:0}
+
+.field-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.sheetbox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:1.1rem 1.2rem 1.3rem;box-shadow:var(--shadow)}
+.amtbig{font-size:1.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.recent{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.recent .pill b{font-weight:800;color:var(--accent)}
+.recap{display:grid;gap:0;margin:1rem 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.recap div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1rem;background:var(--field)}
+.recap div+div{border-top:1px solid var(--line)}
+.recap span{color:var(--muted)}
+.recap b{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.done{text-align:center;padding:.6rem 0 0}
+.done .tick{width:76px;height:76px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.done .tick svg{width:40px;height:40px}
+
+.cardwrap{margin-top:.2rem}
+.menu{display:grid;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.menu button{display:flex;align-items:center;gap:.9rem;width:100%;border:0;background:none;color:var(--ink);font:600 1rem var(--font);padding:.95rem 1rem;text-align:left;cursor:pointer}
+.menu button+button{border-top:1px solid var(--line)}
+.menu .mi2{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--field);color:var(--accent)}
+.menu .mi2 svg{width:20px;height:20px}
+.menu .go{margin-left:auto;color:var(--muted)}
+.menu .out{color:var(--bad)}
+.menu .out .mi2{color:var(--bad)}
+.me{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.avatar.img{background-size:cover;background-position:center;color:transparent}
+.links{margin:.2rem 0 1rem;display:grid;gap:.6rem}
+.lrow{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.lrow .avatar{width:40px;height:40px;font-size:.9rem}.lrow div{flex:1;min-width:0}.lrow b{display:block}.lrow small{color:var(--muted);overflow-wrap:anywhere}
+.lrow button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:.5rem .8rem;font:inherit;cursor:pointer}
+.code{font-family:monospace;font-size:1.1rem;padding:.7rem;border-radius:12px;background:var(--field);text-align:center;user-select:all;margin:.6rem 0}
+.me .avatar{width:64px;height:64px;font-size:1.6rem}
+.me b{display:block;font-size:1.3rem}
+.me small{color:var(--muted)}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tab);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabin{max-width:var(--col);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:.35rem max(8px,env(safe-area-inset-right,0px)) .35rem max(8px,env(safe-area-inset-left,0px))}
+.tb{border:0;background:none;color:var(--muted);display:grid;justify-items:center;gap:.15rem;font:600 .72rem var(--font);padding:.35rem 0;cursor:pointer;min-width:0}
+.tb svg{width:24px;height:24px}
+.tb[aria-current="page"]{color:var(--accent)}
+.tb.mid .c{width:50px;height:50px;border-radius:50%;margin-top:-22px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 45%,transparent);border:4px solid var(--bg)}
+.tb.mid[aria-current="page"] .c{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent),0 8px 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tb.mid{color:var(--ink)}
+.tb.mid[aria-current="page"]{color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--hdr);color:#fff;border:1px solid var(--hdr-line);padding:.6rem 1.1rem;border-radius:999px;font-weight:600;max-width:90vw;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+footer{max-width:var(--col);margin:0 auto;padding:0 16px 130px;color:var(--muted);font-size:.8rem;text-align:center}
+
+/* Fenêtres en bas d'écran */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(2,6,16,.62);display:grid;place-items:end center}
+.sheet{width:100%;max-width:var(--col);max-height:92%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:1.6rem max(18px,env(safe-area-inset-right,0px)) calc(1.4rem + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));position:relative}
+.sheet::before{content:"";position:absolute;top:.55rem;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line)}
+.sheet h2{font-size:1.4rem;margin-bottom:1rem}
+.sheet h3{font-size:1.05rem;margin:1.2rem 0 .6rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.7rem}
+.fact{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;min-width:0}
+.fact span{display:block;color:var(--muted);font-size:.85rem}
+.fact b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#xAcct{white-space:nowrap;font-size:1.1rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.field label.rl{display:flex;justify-content:space-between;gap:1rem;font-weight:600;margin:1rem 0 .4rem}
+.field output{color:var(--accent);font-variant-numeric:tabular-nums}
+
+.bcard{position:relative;overflow:hidden;aspect-ratio:1.586;width:100%;border-radius:22px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;justify-content:space-between;color:#f4f6fb;background:linear-gradient(135deg,#1c3a86 0%,#0a1431 58%,#6b5410 100%);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.bcard::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 85% 0%,rgba(255,255,255,.2),transparent 60%);pointer-events:none}
+.btop{display:flex;align-items:center;gap:.6rem}
+.blogo{width:30px;height:30px;border-radius:8px;background:#f2c94c;color:#161205;display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.bbank{font-weight:800;font-size:1.05rem}
+.bnet{margin-left:auto;font-weight:800;font-style:italic;letter-spacing:.04em;opacity:.85}
+.chipsvg{width:44px;height:33px}
+.bnum{font-weight:600;font-size:clamp(1.05rem,5.2vw,1.4rem);letter-spacing:.1em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bbot{display:flex;justify-content:space-between;gap:1rem}
+.bbot small{display:block;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.bbot span{font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:no-preference){
+  .modal{animation:fadein .18s ease-out}
+  .sheet{animation:slide .26s cubic-bezier(.2,.8,.2,1)}
+  .acc,.qa .c,.pill{transition:transform .12s,background .12s}
+  .acc:active{transform:scale(.985)}
+  .done .tick{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes slide{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+
+<main class="auth" id="auth" hidden>
+  <div class="brand">
+    <svg class="shield" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2 40 8v16c0 10-7 18-18 22C11 42 4 34 4 24V8z" fill="#0a1431" stroke="var(--accent)" stroke-width="2.5"/><text x="22" y="29" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="800" fill="#f2c94c">RA</text></svg>
+    <span class="bname">Ravolute</span>
+  </div>
+  <div class="panel">
+    <div class="seg" role="tablist">
+      <button id="tabLogin" role="tab" aria-selected="false" aria-controls="loginForm" type="button">Connexion</button>
+      <button id="tabNew" role="tab" aria-selected="true" aria-controls="signForm" type="button">Ouvrir un compte</button>
+    </div>
+    <form id="loginForm" role="tabpanel" aria-labelledby="tabLogin" autocomplete="off" hidden>
+      <h1>Bon retour</h1>
+      <p class="sub">Connectez-vous avec votre pseudo RP.</p>
+      <label class="fl" for="lUser">Pseudo</label>
+      <input class="inp" id="lUser" type="text" autocapitalize="none" autocomplete="username">
+      <label class="fl" for="lPass">Mot de passe</label>
+      <input class="inp" id="lPass" type="password" autocomplete="current-password">
+      <button class="btn main" type="submit">Se connecter</button>
+      <p class="msg" id="lMsg" role="alert"></p>
+    </form>
+    <form id="signForm" role="tabpanel" aria-labelledby="tabNew" autocomplete="off">
+      <h1>Bienvenue à Los Santos</h1>
+      <p class="sub">Choisissez un pseudo RP. Votre compte démarre avec <span id="startAmt"></span>.</p>
+      <label class="fl" for="sUser">Pseudo</label>
+      <input class="inp" id="sUser" type="text" autocapitalize="none" autocomplete="username">
+      <label class="fl" for="sPass">Mot de passe</label>
+      <input class="inp" id="sPass" type="password" autocomplete="new-password">
+      <p class="note">Après la création, vous devrez lier votre compte Roblox (et Discord) pour que le staff sache qui vous êtes.</p>
+      <button class="btn main" type="submit">Créer mon compte</button>
+      <p class="msg" id="sMsg" role="alert"></p>
+    </form>
+    <p class="note" id="authNote"></p>
+  </div>
+  <p class="fine">Banque fictive d'un serveur de roleplay. Aucun vrai argent, aucun vrai compte.</p>
+</main>
+
+<div id="app" hidden>
+  <header class="hdr">
+    <div class="bar">
+      <svg class="shield" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2 40 8v16c0 10-7 18-18 22C11 42 4 34 4 24V8z" fill="#0a1431" stroke="#f4f6fb" stroke-width="2.5"/><text x="22" y="29" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="800" fill="#f2c94c">RA</text></svg>
+      <div class="grow"><b>Ravolute</b><span id="hSub">Accueil</span></div>
+      <span class="pillad" id="hAdmin" hidden>ADMIN</span>
+      <button class="avatar" id="hAvatar" data-go="more" type="button" aria-label="Mon profil"></button>
+    </div>
+  </header>
+
+  <!-- Accueil -->
+  <main class="page" id="pageHome">
+    <div class="hello">
+      <p class="date" id="date"></p>
+      <h1><span id="greet">Bonjour</span> <em id="dName"></em></h1>
+    </div>
+    <section class="wealth" aria-label="Solde total">
+      <div class="wrow">
+        <p class="lab">Solde total</p>
+        <button class="eye" id="eye" type="button" aria-pressed="false" aria-label="Masquer les soldes"></button>
+      </div>
+      <p class="big" id="wTotal"></p>
+      <p class="sub" id="wSub"></p>
+    </section>
+
+    <div class="qa">
+      <button data-go="pay" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span>Virement</button>
+      <button data-open="savModal" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Épargne</button>
+      <button data-open="loanModal" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>Prêt</button>
+      <button data-go="cards" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></span>Carte</button>
+    </div>
+
+    <div class="banner" id="loanBanner" hidden>
+      <div><b>Prêt en cours</b><small id="loanBannerTxt"></small></div>
+      <button class="btn sm main" data-open="loanModal" type="button">Rembourser</button>
+    </div>
+
+    <div class="sech"><h2 class="sec">Mes comptes</h2></div>
+    <div class="accs">
+      <button class="acc" data-go="accts" type="button" style="--col:var(--c1)">
+        <span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+        <span class="mid"><b>Compte courant</b><small id="hAcct"></small></span>
+        <span class="amt" id="tCur"></span>
+      </button>
+      <button class="acc" data-open="savModal" type="button" style="--col:var(--c2)">
+        <span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg></span>
+        <span class="mid"><b>Épargne</b><small id="hRate"></small></span>
+        <span class="amt" id="tSav"></span>
+      </button>
+    </div>
+
+    <div class="sech"><h2 class="sec">Dernières opérations</h2><button class="link" data-go="accts" type="button">Tout voir</button></div>
+    <div id="homeOps"></div>
+  </main>
+
+  <!-- Comptes -->
+  <main class="page" id="pageAccts" hidden>
+    <h1 class="ptitle">Mes comptes</h1>
+    <div class="accs">
+      <section class="acard" style="--col:var(--c1)">
+        <div class="top"><span>Compte courant</span><button class="pill" id="copyAcct" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span id="mAcct"></span></button></div>
+        <p class="big2" id="mBal"></p>
+        <div class="row2"><span>Disponible</span><button class="link" data-go="pay" type="button">Faire un virement</button></div>
+      </section>
+      <section class="acard" style="--col:var(--c2)">
+        <div class="top"><span>Épargne</span><span id="mRate"></span></div>
+        <p class="big2" id="mSav"></p>
+        <div class="row2"><span>Intérêts versés chaque jour réel</span><button class="link" data-open="savModal" type="button">Gérer</button></div>
+      </section>
+    </div>
+    <div class="sech"><h2 class="sec">Opérations</h2></div>
+    <div class="chips" id="opFilter">
+      <button data-f="all" aria-pressed="true" type="button">Tout</button>
+      <button data-f="in" aria-pressed="false" type="button">Entrées</button>
+      <button data-f="out" aria-pressed="false" type="button">Sorties</button>
+    </div>
+    <div id="allOps"></div>
+  </main>
+
+  <!-- Virement -->
+  <main class="page" id="pagePay" hidden>
+    <h1 class="ptitle">Virement</h1>
+    <form class="sheetbox" id="payForm" autocomplete="off">
+      <p class="muted">Envoie de l'argent à un autre joueur, depuis ton compte courant (<b id="pAvail"></b> disponibles).</p>
+      <label class="fl" for="pTo">Bénéficiaire</label>
+      <input class="inp" id="pTo" type="text" autocapitalize="none" placeholder="Pseudo ou numéro FA-123456">
+      <div class="recent" id="pRecent"></div>
+      <label class="fl" for="pAmt">Montant ($)</label>
+      <input class="inp" id="pAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="0">
+      <label class="fl" for="pLabel">Motif (facultatif)</label>
+      <input class="inp" id="pLabel" type="text" maxlength="40" placeholder="Loyer, achat, cadeau…">
+      <button class="btn main" type="submit">Continuer</button>
+      <p class="msg" id="payMsg" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- Cartes -->
+  <main class="page" id="pageCards" hidden>
+    <h1 class="ptitle">Ma carte</h1>
+    <div class="cardwrap">
+      <div class="bcard">
+        <div class="btop"><span class="blogo">RA</span><span class="bbank">Ravolute</span><span class="bnet">DEBIT</span></div>
+        <svg class="chipsvg" viewBox="0 0 48 36" aria-hidden="true"><rect x="1" y="1" width="46" height="34" rx="6" fill="#d9b45a" stroke="#a98127" stroke-width="1.5"/><path d="M1 12h46M1 24h46M16 1v34M32 1v34" stroke="#a98127" stroke-width="1.2" fill="none"/></svg>
+        <div class="bnum" id="cNum"></div>
+        <div class="bbot">
+          <div><small>Titulaire</small><span id="cName"></span></div>
+          <div><small>Expire</small><span id="cExp"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="field-row">
+      <button class="pill" id="cardShow" type="button">Afficher le numéro</button>
+      <button class="pill" id="cardCopy" type="button">Copier le numéro</button>
+    </div>
+    <div class="sech"><h2 class="sec">Informations</h2></div>
+    <div class="menu" style="gap:0">
+      <div class="recap" style="margin:0;border:0;border-radius:0">
+        <div><span>Compte lié</span><b id="cLink"></b></div>
+        <div><span>Solde disponible</span><b id="cBal"></b></div>
+        <div><span>Type</span><b>Carte de débit</b></div>
+      </div>
+    </div>
+    <p class="note">Carte fictive pour le roleplay. Elle ne fonctionne nulle part en vrai.</p>
+  </main>
+
+  <!-- Plus -->
+  <main class="page" id="pageMore" hidden>
+    <h1 class="ptitle">Profil</h1>
+    <div class="me"><span class="avatar" id="dAvatar"></span><div><b id="dWho"></b><small id="dWhoRole"></small></div></div>
+    <div class="links">
+      <div class="lrow"><span class="avatar" id="rbAv">R</span><div><b>Roblox</b><small id="rbTxt">Non lié</small></div><button id="rbBtn" type="button">Lier</button></div>
+      <div class="lrow"><span class="avatar" id="dcAv">D</span><div><b>Discord</b><small id="dcTxt">Non lié</small></div><button id="dcBtn" type="button">Lier</button></div>
+    </div>
+    <div class="menu">
+      <button data-open="savModal" type="button"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Épargne<span class="go">›</span></button>
+      <button data-open="loanModal" type="button"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>Prêts<span class="go">›</span></button>
+      <button data-go="admin" id="miAdmin" type="button" hidden><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/></svg></span>Administration<span class="go">›</span></button>
+      <button class="out" id="logout" type="button"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>Déconnexion</button>
+    </div>
+    <p class="note">Ravolute · Banque fictive d'un serveur de roleplay. Aucun vrai argent, aucun vrai compte.</p>
+  </main>
+
+  <main class="page" id="pageAdmin" hidden>
+    <div class="hello">
+      <button class="link" data-go="more" type="button">‹ Retour au profil</button>
+      <p class="date">Réservé aux administrateurs</p>
+      <h1>Administration</h1>
+    </div>
+
+    <section class="card">
+      <h2>Comptes</h2>
+      <input class="inp" id="aSearch" type="text" placeholder="Rechercher un pseudo ou un numéro" autocapitalize="none" aria-label="Rechercher un compte">
+      <div class="rows" id="aRows"></div>
+      <p class="msg" id="aMsg" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <h2>Réglages de la banque</h2>
+      <form id="cfgForm">
+        <div class="grid2">
+          <div><label class="fl" for="gStart">Solde de départ ($)</label><input class="inp" id="gStart" type="number" inputmode="numeric" min="0" step="1"></div>
+          <div><label class="fl" for="gMax">Prêt maximum ($)</label><input class="inp" id="gMax" type="number" inputmode="numeric" min="100" step="1"></div>
+          <div><label class="fl" for="gSav">Intérêts de l'épargne (% par jour)</label><input class="inp" id="gSav" type="number" inputmode="decimal" min="0" max="50" step="0.1"></div>
+          <div><label class="fl" for="gLoan">Taux des prêts (% par an)</label><input class="inp" id="gLoan" type="number" inputmode="decimal" min="0" max="100" step="0.1"></div>
+        </div>
+        <button class="btn main" type="submit">Enregistrer les réglages</button>
+        <p class="msg" id="gMsg" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+
+  <nav class="tabbar" aria-label="Navigation principale">
+    <div class="tabin">
+      <button class="tb" data-go="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></svg><span>Accueil</span></button>
+      <button class="tb" data-go="accts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14" r="1.2"/></svg><span>Comptes</span></button>
+      <button class="tb mid" data-go="pay" type="button"><span class="c"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span>Virement</span></button>
+      <button class="tb" data-go="cards" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Carte</span></button>
+      <button class="tb" data-go="more" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+    </div>
+  </nav>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+
+  <!-- Épargne -->
+  <div class="modal" id="dcModal" role="dialog" aria-modal="true" aria-label="Lier Discord" hidden>
+    <div class="sheet">
+      <h2>Lier Discord</h2>
+      <p class="note">Étape obligatoire : connecte ton compte Discord pour que le staff puisse t'identifier.</p>
+      <button class="btn main" id="dcGo" type="button">Se connecter avec Discord</button>
+      <button class="btn" id="dcOut" type="button">Se déconnecter</button>
+    </div>
+  </div>
+
+  <div class="modal" id="rbModal" role="dialog" aria-modal="true" aria-label="Lier Roblox" hidden>
+    <div class="sheet">
+      <h2>Lier Roblox</h2>
+      <p class="note" id="rbReq" hidden>Étape obligatoire : lie ton compte Roblox pour utiliser la banque.</p>
+      <label class="fl" for="rbName">Pseudo Roblox</label>
+      <input class="inp" id="rbName" type="text" autocapitalize="none" autocomplete="off" placeholder="Ton pseudo Roblox">
+      <button class="btn main" id="rbFind" type="button">Rechercher</button>
+      <div id="rbStep" hidden>
+        <p class="note" id="rbFound"></p>
+        <p class="note">Pour prouver que ce compte est le tien, colle ce code dans la description (« À propos ») de ton profil Roblox, enregistre, puis clique sur Vérifier.</p>
+        <div class="code" id="rbCode"></div>
+        <button class="btn main" id="rbCheck" type="button">Vérifier</button>
+      </div>
+      <p class="msg" id="rbMsg" role="alert"></p>
+      <button class="btn" id="rbClose" data-close type="button">Fermer</button>
+      <button class="btn" id="rbOut" type="button" hidden>Se déconnecter</button>
+    </div>
+  </div>
+
+  <div class="modal" id="savModal" role="dialog" aria-modal="true" aria-label="Épargne" hidden>
+    <div class="sheet">
+      <h2>Épargne</h2>
+      <div class="facts">
+        <div class="fact"><span>Épargne</span><b id="sSav"></b></div>
+        <div class="fact"><span>Compte courant</span><b id="sCur"></b></div>
+      </div>
+      <p class="note" id="savNote"></p>
+      <label class="fl" for="sAmt">Montant</label>
+      <input class="inp" id="sAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="0">
+      <button class="btn main" id="savIn" type="button">Verser sur l'épargne</button>
+      <button class="btn" id="savOut" type="button">Retirer vers le compte courant</button>
+      <p class="msg" id="savMsg" role="alert"></p>
+      <button class="btn" data-close type="button">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Prêts -->
+  <div class="modal" id="loanModal" role="dialog" aria-modal="true" aria-label="Prêts" hidden>
+    <div class="sheet">
+      <h2>Prêt</h2>
+      <div id="loanNew">
+        <div class="field"><label class="rl" for="lAmt">Montant <output id="lAmount"></output></label>
+          <input id="lAmt" type="range" min="100" max="10000" step="100" value="1000"></div>
+        <div class="field"><label class="rl" for="lMonths">Durée <output id="lMonthsOut"></output></label>
+          <input id="lMonths" type="range" min="3" max="12" step="3" value="6"></div>
+        <div class="facts" style="margin-top:1rem">
+          <div class="fact"><span>Mensualité</span><b id="lPay"></b></div>
+          <div class="fact"><span>Intérêts</span><b id="lInt"></b></div>
+          <div class="fact"><span>Total à rembourser</span><b id="lTot"></b></div>
+        </div>
+        <p class="note" id="loanNote"></p>
+        <button class="btn main" id="loanAsk" type="button">Demander ce prêt</button>
+      </div>
+      <div id="loanCur" hidden>
+        <div class="facts">
+          <div class="fact"><span>Emprunté</span><b id="cBorrowed"></b></div>
+          <div class="fact"><span>Reste à rembourser</span><b id="cLeft"></b></div>
+          <div class="fact"><span>Mensualité</span><b id="cPay"></b></div>
+          <div class="fact"><span>Mensualités restantes</span><b id="cCount"></b></div>
+        </div>
+        <p class="note">Tu as déjà un prêt en cours. Rembourse-le pour pouvoir en demander un autre.</p>
+        <button class="btn main" id="loanPay" type="button">Rembourser une mensualité</button>
+      </div>
+      <p class="msg" id="loanMsg" role="alert"></p>
+      <button class="btn" data-close type="button">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Virement : confirmation puis reçu -->
+  <div class="modal" id="payModal" role="dialog" aria-modal="true" aria-label="Confirmer le virement" hidden>
+    <div class="sheet">
+      <div id="payConfirm">
+        <h2>Confirmer le virement</h2>
+        <p class="amtbig" id="pcAmt"></p>
+        <div class="recap">
+          <div><span>À</span><b id="pcTo"></b></div>
+          <div><span>Motif</span><b id="pcLabel"></b></div>
+          <div><span>Depuis</span><b id="pcFrom"></b></div>
+          <div><span>Solde après</span><b id="pcAfter"></b></div>
+        </div>
+        <button class="btn main" id="payGo" type="button">Confirmer et envoyer</button>
+        <button class="btn" data-close type="button">Annuler</button>
+        <p class="msg" id="pcMsg" role="alert"></p>
+      </div>
+      <div id="payDone" class="done" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7.5"/></svg></div>
+        <h2>Virement envoyé</h2>
+        <p class="muted" id="psTxt"></p>
+        <button class="btn main" id="payEnd" type="button">Terminé</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Administration : un compte -->
+  <div class="modal" id="admModal" role="dialog" aria-modal="true" aria-label="Gérer un compte" hidden>
+    <div class="sheet">
+      <h2 id="xTitle"></h2>
+      <div class="facts">
+        <div class="fact"><span>Compte courant</span><b id="xBal"></b></div>
+        <div class="fact"><span>Épargne</span><b id="xSav"></b></div>
+        <div class="fact"><span>Numéro</span><b id="xAcct"></b></div>
+        <div class="fact"><span>Prêt</span><b id="xLoan"></b></div>
+      </div>
+      <div class="cut">
+        <h3>Donner ou retirer de l'argent</h3>
+        <label class="fl" for="xAmt">Montant (négatif pour retirer)</label>
+        <input class="inp" id="xAmt" type="number" inputmode="numeric" step="1" placeholder="500">
+        <label class="fl" for="xLabel">Motif</label>
+        <input class="inp" id="xLabel" type="text" maxlength="60" placeholder="Prime, amende…">
+        <button class="btn main" id="xAdjust" type="button">Appliquer</button>
+      </div>
+      <div class="cut">
+        <h3>Rôle</h3>
+        <button class="btn" id="xRole" type="button"></button>
+      </div>
+      <div class="cut">
+        <h3>Nouveau mot de passe</h3>
+        <input class="inp" id="xPass" type="text" autocomplete="off" autocapitalize="none" placeholder="4 caractères minimum" aria-label="Nouveau mot de passe">
+        <button class="btn" id="xReset" type="button">Réinitialiser le mot de passe</button>
+      </div>
+      <div class="cut">
+        <button class="btn danger" id="xDelete" type="button">Supprimer le compte</button>
+      </div>
+      <p class="msg" id="xMsg" role="alert"></p>
+      <button class="btn" data-close type="button">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Logique de Ravolute.
+   Le même code tourne sur le serveur (fonction Netlify) et dans le navigateur (mode local). */
+function sha256js(str){var K=[],H=[],i,j,w=[],b=new TextEncoder().encode(str),l=b.length;var isP={};for(var c=2,n=0;n<64;c++){if(!isP[c]){for(i=c*c;i<312;i+=c)isP[i]=1;if(n<8)H[n]=(Math.pow(c,.5)*4294967296)|0;K[n++]=(Math.pow(c,1/3)*4294967296)|0}}
+var m=new Uint8Array(((l+9+63)>>6)<<6);m.set(b);m[l]=128;var bl=l*8;m[m.length-4]=bl>>>24;m[m.length-3]=bl>>>16;m[m.length-2]=bl>>>8;m[m.length-1]=bl;
+for(var o=0;o<m.length;o+=64){for(i=0;i<16;i++)w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+for(i=16;i<64;i++){var a=w[i-15],d=w[i-2];w[i]=(w[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+w[i-7]+(((d>>>17)|(d<<15))^((d>>>19)|(d<<13))^(d>>>10)))|0}
+var h=H.slice(0);for(i=0;i<64;i++){var e=h[4],t1=(h[7]+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&h[5])^(~e&h[6]))+K[i]+w[i])|0;var q=h[0],t2=((((q>>>2)|(q<<30))^((q>>>13)|(q<<19))^((q>>>22)|(q<<10)))+((q&h[1])^(q&h[2])^(h[1]&h[2])))|0;h=[(t1+t2)|0,h[0],h[1],h[2],(h[3]+t1)|0,h[4],h[5],h[6]]}
+for(i=0;i<8;i++)H[i]=(H[i]+h[i])|0}
+return H.map(function(x){return("00000000"+(x>>>0).toString(16)).slice(-8)}).join("")}
+function createBank(env){
+  const store = env.store, cr = env.crypto, now = env.now || (() => Date.now());
+  const enc = new TextEncoder();
+  const DAY = 86400000;
+  const DEFAULTS = {start:100, savRate:0.01, loanRate:0.05, maxLoan:10000};
+  const MONTHS = [3, 6, 9, 12];
+
+  const hex = buf => Array.from(new Uint8Array(buf)).map(x => ("0" + x.toString(16)).slice(-2)).join("");
+  const rand = n => { const a = new Uint8Array(n); if(cr && cr.getRandomValues) cr.getRandomValues(a); else for(let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256); return hex(a) };
+  async function hashPw(salt, pw){
+    if(!cr || !cr.subtle){ var x = pw; for(var i = 0; i < 2000; i++) x = sha256js(salt + x); return x }
+    const key = await cr.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await cr.subtle.deriveBits({name:"PBKDF2", salt:enc.encode(salt), iterations:100000, hash:"SHA-256"}, key, 256);
+    return hex(bits);
+  }
+  const err = (status, message) => ({status, json:{error:message}});
+  const ok = json => ({status:200, json});
+  const keyOf = pseudo => String(pseudo || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const uKey = k => "u:" + encodeURIComponent(k);
+  const num = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : NaN };
+  const cfgGet = async () => Object.assign({}, DEFAULTS, await store.getJ("cfg"));
+
+  function loanCalc(a, m, rate){
+    const pay = Math.ceil(a * (1 + rate * m / 12) / m);
+    const total = pay * m;
+    return {pay, total, interest: total - a};
+  }
+  function addOp(u, label, amount){
+    u.ops.push({t:now(), l:label, a:amount});
+    if(u.ops.length > 100) u.ops = u.ops.slice(-100);
+  }
+  /* Intérêts de l'épargne : un pourcentage par jour réel écoulé */
+  function accrue(u, cfg){
+    if(!u.sav) return;
+    const t = now();
+    if(!u.savT){ u.savT = t; return }
+    const elapsed = Math.floor((t - u.savT) / DAY);
+    if(elapsed < 1) return;
+    const days = Math.min(elapsed, 365);
+    let gain = 0;
+    for(let i = 0; i < days; i++){ const g = Math.round(u.sav * cfg.savRate); u.sav += g; gain += g }
+    u.savT = elapsed > 365 ? t : u.savT + days * DAY;
+    if(gain > 0) addOp(u, "Intérêts de l'épargne (" + days + (days > 1 ? " jours)" : " jour)"), gain);
+  }
+  const meOf = u => ({pseudo:u.pseudo, role:u.role, acct:u.acct, bal:u.bal, sav:u.sav || 0,
+    loan:u.loan || null, card:u.card || null, rb:u.rb || null, dc:u.dc || null, ops:u.ops.slice().reverse()});
+
+  async function newSession(k, u){
+    const token = rand(32);
+    await store.setJ("s:" + token, {k, sv:u.sv || 0, exp:now() + 30 * DAY});
+    return token;
+  }
+  async function userFor(token){
+    if(!token) return null;
+    const s = await store.getJ("s:" + token);
+    if(!s || s.exp < now()) return null;
+    const u = await store.getJ(uKey(s.k));
+    if(!u || (u.sv || 0) !== s.sv) return null;
+    return {k:s.k, u};
+  }
+
+  async function register(b){
+    const pseudo = String(b.pseudo || "").trim().replace(/\s+/g, " ");
+    const k = keyOf(pseudo), pw = String(b.password || "");
+    if(!/^[\p{L}\p{N} ._-]{3,24}$/u.test(pseudo)) return err(400, "Le pseudo doit faire 3 à 24 caractères (lettres, chiffres, espace, point ou tiret).");
+    if(pw.length < 4 || pw.length > 100) return err(400, "Le mot de passe doit faire 4 caractères minimum.");
+    if(await store.getJ(uKey(k))) return err(409, "Ce pseudo est déjà pris.");
+    const cfg = await cfgGet();
+    const first = (await store.keys("u:")).length === 0;
+    let acct;
+    do{ acct = "FA-" + (100000 + Math.floor(Math.random() * 900000)) }while(await store.getJ("a:" + acct));
+    const salt = rand(16);
+    const u = {pseudo, role:first ? "admin" : "client", acct, salt, hash:await hashPw(salt, pw), sv:0,
+      bal:cfg.start, sav:0, loan:null, card:null, ops:[], created:now()};
+    if(cfg.start > 0) addOp(u, "Cadeau de bienvenue", cfg.start);
+    await store.setJ(uKey(k), u);
+    await store.setJ("a:" + acct, k);
+    return ok({token:await newSession(k, u), me:meOf(u)});
+  }
+
+  async function login(b){
+    const k = keyOf(b.pseudo), pw = String(b.password || "");
+    const bad = err(401, "Pseudo ou mot de passe incorrect.");
+    const u = k ? await store.getJ(uKey(k)) : null;
+    if(!u) return bad;
+    if(u.lockUntil && u.lockUntil > now()) return err(429, "Trop d'essais. Réessaie dans une minute.");
+    if(await hashPw(u.salt, pw) !== u.hash){
+      u.fails = (u.fails || 0) + 1;
+      if(u.fails >= 5){ u.lockUntil = now() + 60000; u.fails = 0 }
+      await store.setJ(uKey(k), u);
+      return bad;
+    }
+    u.fails = 0; u.lockUntil = 0;
+    accrue(u, await cfgGet());
+    await store.setJ(uKey(k), u);
+    return ok({token:await newSession(k, u), me:meOf(u)});
+  }
+
+  async function admin(s, route, body){
+    if(s.u.role !== "admin") return err(403, "Réservé aux administrateurs.");
+    if(route === "GET admin/users"){
+      const list = [];
+      for(const key of await store.keys("u:")){
+        const u = await store.getJ(key);
+        if(u) list.push({pseudo:u.pseudo, role:u.role, acct:u.acct, bal:u.bal, sav:u.sav || 0, loan:!!u.loan, rb:u.rb || null, dc:u.dc || null});
+      }
+      list.sort((a, b) => a.pseudo.localeCompare(b.pseudo));
+      return ok({users:list});
+    }
+    if(route === "POST admin/config"){
+      const start = num(body.start), maxLoan = num(body.maxLoan);
+      const savPct = Number(body.savRate), loanPct = Number(body.loanRate);
+      if(!(start >= 0 && start <= 1000000)) return err(400, "Le solde de départ doit être entre 0 et 1 000 000.");
+      if(!(maxLoan >= 100 && maxLoan <= 10000000)) return err(400, "Le prêt maximum doit être entre 100 et 10 000 000.");
+      if(!(savPct >= 0 && savPct <= 50)) return err(400, "Le taux de l'épargne doit être entre 0 et 50 % par jour.");
+      if(!(loanPct >= 0 && loanPct <= 100)) return err(400, "Le taux des prêts doit être entre 0 et 100 % par an.");
+      const next = {start, maxLoan, savRate:savPct / 100, loanRate:loanPct / 100};
+      await store.setJ("cfg", next);
+      return ok(next);
+    }
+    const k = keyOf(body.pseudo);
+    const t = k === s.k ? s : {k, u:await store.getJ(uKey(k))};
+    if(!t.u) return err(404, "Compte introuvable.");
+    if(route === "POST admin/adjust"){
+      const a = num(body.amount);
+      if(!a || Math.abs(a) > 10000000) return err(400, "Indique un montant (positif pour donner, négatif pour retirer).");
+      if(t.u.bal + a < 0) return err(400, "Le solde ne peut pas devenir négatif.");
+      t.u.bal += a;
+      addOp(t.u, String(body.label || "").trim().slice(0, 60) || (a > 0 ? "Versement de la banque" : "Prélèvement de la banque"), a);
+    } else if(route === "POST admin/role"){
+      const role = body.role === "admin" ? "admin" : "client";
+      if(role === "client" && t.u.role === "admin"){
+        let admins = 0;
+        for(const key of await store.keys("u:")){ const u = await store.getJ(key); if(u && u.role === "admin") admins++ }
+        if(admins <= 1) return err(400, "Il doit rester au moins un administrateur.");
+      }
+      t.u.role = role;
+    } else if(route === "POST admin/reset"){
+      const pw = String(body.password || "");
+      if(pw.length < 4 || pw.length > 100) return err(400, "Le mot de passe doit faire 4 caractères minimum.");
+      t.u.salt = rand(16);
+      t.u.hash = await hashPw(t.u.salt, pw);
+      t.u.fails = 0; t.u.lockUntil = 0;
+      if(t !== s) t.u.sv = (t.u.sv || 0) + 1;
+    } else if(route === "POST admin/delete"){
+      if(t === s) return err(400, "Tu ne peux pas supprimer ton propre compte.");
+      await store.del(uKey(t.k));
+      await store.del("a:" + t.u.acct);
+      return ok({ok:true});
+    } else {
+      return err(404, "Introuvable.");
+    }
+    await store.setJ(uKey(t.k), t.u);
+    return ok({ok:true});
+  }
+
+  async function handle(method, path, body, token){
+    body = body || {};
+    try{
+      const route = method + " " + path;
+      if(route === "GET ping") return ok({ok:true});
+      if(route === "GET config") return ok(await cfgGet());
+      if(route === "POST register") return await register(body);
+      if(route === "POST login") return await login(body);
+      const s = await userFor(token);
+      if(!s) return err(401, "Session expirée. Reconnecte-toi.");
+      if(route === "POST logout"){ await store.del("s:" + token); return ok({ok:true}) }
+      if(path.indexOf("admin/") === 0) return await admin(s, route, body);
+      const cfg = await cfgGet();
+      accrue(s.u, cfg);
+      const u = s.u;
+      let res;
+      if(route === "GET me"){
+        res = ok(meOf(u));
+      } else if(route === "POST link"){
+        const kind = body.kind, d = body.data, str = (v, n) => String(v == null ? "" : v).slice(0, n);
+        if(kind !== "rb" && kind !== "dc") return err(400, "Liaison inconnue.");
+        if(d === null) u[kind] = null;
+        else {
+          const av = str(d && d.avatar, 300);
+          if(!d || !str(d.id, 40) || !/^https:\/\//.test(av)) return err(400, "Données invalides.");
+          u[kind] = {id:str(d.id, 40), name:str(d.name, 60), display:str(d.display, 60), avatar:av, t:now()};
+        }
+        res = ok(meOf(u));
+      } else if(route === "POST card"){
+        if(!u.card){
+          let d = "";
+          for(let i = 0; i < 14; i++) d += Math.floor(Math.random() * 10);
+          const n = new Date(now());
+          u.card = {num:"FA" + d, exp:("0" + (n.getMonth() + 1)).slice(-2) + "/" + String(n.getFullYear() + 4).slice(-2)};
+        }
+        res = ok(meOf(u));
+      } else if(route === "POST loan/request"){
+        const a = num(body.amount), m = num(body.months);
+        if(u.loan) res = err(400, "Tu as déjà un prêt en cours.");
+        else if(!(a >= 100 && a <= cfg.maxLoan) || MONTHS.indexOf(m) < 0) res = err(400, "Montant ou durée invalide.");
+        else{
+          const c = loanCalc(a, m, cfg.loanRate);
+          u.loan = {amount:a, months:m, pay:c.pay, total:c.total, done:0, paid:0};
+          u.bal += a;
+          addOp(u, "Prêt accordé", a);
+          res = ok(meOf(u));
+        }
+      } else if(route === "POST loan/pay"){
+        if(!u.loan) res = err(400, "Tu n'as pas de prêt en cours.");
+        else{
+          const L = u.loan, due = Math.min(L.pay, L.total - L.paid);
+          if(u.bal < due) res = err(400, "Solde insuffisant pour cette mensualité (" + due + " $).");
+          else{
+            u.bal -= due; L.paid += due; L.done += 1;
+            addOp(u, "Remboursement de prêt", -due);
+            if(L.paid >= L.total || L.done >= L.months) u.loan = null;
+            res = ok(meOf(u));
+          }
+        }
+      } else if(route === "POST savings"){
+        const a = num(body.amount);
+        if(!(a > 0)) res = err(400, "Indique un montant supérieur à 0.");
+        else if(body.dir === "in"){
+          if(a > u.bal) res = err(400, "Solde insuffisant sur le compte courant.");
+          else{
+            if(!u.sav) u.savT = now();
+            u.bal -= a; u.sav = (u.sav || 0) + a;
+            addOp(u, "Virement vers l'épargne", -a);
+            res = ok(meOf(u));
+          }
+        } else if(body.dir === "out"){
+          if(a > (u.sav || 0)) res = err(400, "Pas assez d'argent sur l'épargne.");
+          else{
+            u.sav -= a; u.bal += a;
+            addOp(u, "Virement depuis l'épargne", a);
+            res = ok(meOf(u));
+          }
+        } else res = err(400, "Opération inconnue.");
+      } else if(route === "POST transfer"){
+        const a = num(body.amount);
+        const to = String(body.to || "").trim();
+        let tk = null;
+        if(/^FA-\d{6}$/i.test(to)) tk = await store.getJ("a:" + to.toUpperCase());
+        else if(to) tk = keyOf(to);
+        const t = tk ? (tk === s.k ? {k:tk, u} : {k:tk, u:await store.getJ(uKey(tk))}) : null;
+        if(!to) res = err(400, "Indique le bénéficiaire (pseudo ou numéro de compte).");
+        else if(!t || !t.u) res = err(404, "Bénéficiaire introuvable. Vérifie le pseudo ou le numéro de compte.");
+        else if(t.u === u) res = err(400, "Tu ne peux pas t'envoyer un virement à toi-même.");
+        else if(!(a > 0) || a > 10000000) res = err(400, "Indique un montant supérieur à 0.");
+        else if(a > u.bal) res = err(400, "Solde insuffisant sur le compte courant.");
+        else{
+          const motif = String(body.label || "").trim().replace(/\s+/g, " ").slice(0, 40);
+          const suffix = motif ? " · " + motif : "";
+          t.u.bal += a;
+          addOp(t.u, "Virement de " + u.pseudo + suffix, a);
+          await store.setJ(uKey(t.k), t.u);
+          u.bal -= a;
+          addOp(u, "Virement à " + t.u.pseudo + suffix, -a);
+          res = ok(Object.assign(meOf(u), {sentTo:t.u.pseudo}));
+        }
+      } else {
+        return err(404, "Introuvable.");
+      }
+      await store.setJ(uKey(s.k), u);
+      return res;
+    }catch(e){
+      return err(500, "Erreur du serveur. Réessaie dans un instant.");
+    }
+  }
+
+  return {handle, loanCalc};
+}
+
+
+var $ = function(id){ return document.getElementById(id) };
+var nf = new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0});
+function money(n){ return nf.format(Math.round(n)) + " $" }
+function frDate(ts, long){
+  return new Date(ts).toLocaleDateString("fr-FR", long ? {weekday:"long", day:"numeric", month:"long", year:"numeric"} : {day:"numeric", month:"long", year:"numeric"});
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] }) }
+
+/* Stockage du mode local (utilisé seulement si le site n'est pas relié au serveur) */
+var ls = null, mem = {};
+try{ localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); ls = localStorage }catch(e){}
+var localStore = {
+  getJ: async function(k){ try{ var v = ls ? ls.getItem("fl:" + k) : mem[k]; return v ? JSON.parse(v) : null }catch(e){ return null } },
+  setJ: async function(k, v){ var s = JSON.stringify(v); try{ if(ls){ ls.setItem("fl:" + k, s) } else { mem[k] = s } }catch(e){ mem[k] = s } },
+  del: async function(k){ if(ls){ ls.removeItem("fl:" + k) } else { delete mem[k] } },
+  keys: async function(p){
+    var out = [];
+    if(ls){ for(var i = 0; i < ls.length; i++){ var key = ls.key(i); if(key.indexOf("fl:" + p) === 0) out.push(key.slice(3)) } }
+    else { Object.keys(mem).forEach(function(key){ if(key.indexOf(p) === 0) out.push(key) }) }
+    return out;
+  }
+};
+var bank = createBank({store:localStore, crypto:window.crypto});
+var MODE = "local", token = null, me = null, CFG = {start:100, savRate:0.01, loanRate:0.05, maxLoan:10000};
+
+function tget(k){ try{ return ls ? ls.getItem(k) : (mem[k] || null) }catch(e){ return null } }
+function tset(k, v){ try{ if(v === null){ if(ls) ls.removeItem(k); else delete mem[k] } else { if(ls) ls.setItem(k, v); else mem[k] = v } }catch(e){} }
+token = tget("fl_token");
+
+async function api(method, path, body){
+  if(MODE === "remote"){
+    try{
+      var headers = {"content-type":"application/json"};
+      if(token) headers.authorization = "Bearer " + token;
+      var r = await fetch("/api/" + path, {method:method, headers:headers, cache:"no-store", body:method === "GET" ? undefined : JSON.stringify(body || {})});
+      var j = null;
+      try{ j = await r.json() }catch(e){}
+      return {status:r.status, json:j || {error:"Réponse inattendue du serveur."}};
+    }catch(e){
+      return {status:0, json:{error:"Connexion impossible. Vérifie ton réseau et réessaie."}};
+    }
+  }
+  return bank.handle(method, path, body, token);
+}
+
+function setMsg(id, text, good){ var el = $(id); el.textContent = text || ""; el.className = "msg" + (good ? " ok" : "") }
+
+/* Fenêtres, onglets, messages */
+var HIDE = tget("fl_hide") === "1", curTab = "home", tt = null;
+function openModal(id){ $(id).hidden = false }
+function closeModal(el){ if(me && ((el.id === "rbModal" && !me.rb) || (el.id === "dcModal" && DISCORD_CLIENT_ID && !me.dc))) return; el.hidden = true }
+function toast(text){
+  var el = $("toast");
+  el.textContent = text; el.hidden = false;
+  clearTimeout(tt); tt = setTimeout(function(){ el.hidden = true }, 2200);
+}
+function copyText(text, okText){
+  try{ navigator.clipboard.writeText(text).then(function(){ toast(okText || "Copié") }, function(){ toast(text) }) }
+  catch(e){ toast(text) }
+}
+document.addEventListener("click", function(e){
+  var close = e.target.closest("[data-close]");
+  if(close){ closeModal(close.closest(".modal")); return }
+  if(e.target.classList && e.target.classList.contains("modal")){ closeModal(e.target); return }
+  var op = e.target.closest("[data-open]");
+  if(op){ openFeature(op.getAttribute("data-open")); return }
+  var go = e.target.closest("[data-go]");
+  if(go){ goPage(go.getAttribute("data-go")) }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  document.querySelectorAll(".modal").forEach(function(m){ if(!m.hidden) closeModal(m) });
+});
+function openFeature(id){
+  if(id === "savModal") renderSav();
+  if(id === "loanModal") renderLoan();
+  openModal(id);
+}
+
+/* Montants (masquables) */
+function bal(n){ return HIDE ? "••••• $" : money(n) }
+var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>';
+$("eye").onclick = function(){ HIDE = !HIDE; tset("fl_hide", HIDE ? "1" : "0"); if(me) renderAll() };
+
+/* Historique des opérations, rangé par jour */
+function svg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' }
+var ICONS = {
+  "in": svg('<path d="M17 7 7 17M7 8v9h9"/>'),
+  "out": svg('<path d="M7 17 17 7M8 7h9v9"/>'),
+  swap: svg('<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
+  pct: svg('<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>'),
+  gift: svg('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/>'),
+  bank: svg('<path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>')
+};
+function opKind(o){
+  var l = o.l;
+  if(/^Intérêts/.test(l)) return "pct";
+  if(/^Cadeau/.test(l)) return "gift";
+  if(/^Virement (vers|depuis) l'épargne/.test(l)) return "swap";
+  if(/^(Prêt accordé|Remboursement)/.test(l)) return "bank";
+  return o.a >= 0 ? "in" : "out";
+}
+function dayLabel(ts){
+  var d = new Date(ts), n = new Date();
+  var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  var diff = Math.round((b - a) / 86400000);
+  if(diff === 0) return "Aujourd'hui";
+  if(diff === 1) return "Hier";
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+}
+function dayKey(ts){ var d = new Date(ts); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() }
+function opsGroups(box, ops, max, filter){
+  box.innerHTML = "";
+  var list = ops.filter(function(o){ return filter === "in" ? o.a >= 0 : filter === "out" ? o.a < 0 : true }).slice(0, max);
+  if(!list.length){ box.innerHTML = '<ul class="ops"><li class="empty">Aucune opération pour le moment.</li></ul>'; return }
+  var lastKey = null, ul = null;
+  list.forEach(function(o){
+    var k = dayKey(o.t);
+    if(k !== lastKey){
+      var h = document.createElement("p"); h.className = "day"; h.textContent = dayLabel(o.t);
+      ul = document.createElement("ul"); ul.className = "ops";
+      box.appendChild(h); box.appendChild(ul); lastKey = k;
+    }
+    var parts = String(o.l).split(" · ");
+    var time = new Date(o.t).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="ic"></span><div><span class="t"></span><small></small></div><span></span>';
+    var ic = li.firstChild;
+    ic.className = o.a >= 0 ? "ic pos" : "ic neg";
+    ic.innerHTML = ICONS[opKind(o)];
+    li.querySelector(".t").textContent = parts[0];
+    li.querySelector("small").textContent = (parts[1] ? parts[1] + " · " : "") + time;
+    var amt = li.lastChild;
+    amt.className = o.a >= 0 ? "pos" : "neg";
+    amt.textContent = (o.a >= 0 ? "+" : "−") + money(Math.abs(o.a));
+    ul.appendChild(li);
+  });
+}
+
+/* Affichage de l'espace client */
+var TITLES = {home:"Accueil", accts:"Comptes", pay:"Virement", cards:"Carte", more:"Profil", admin:"Administration"};
+var opFilter = "all";
+function renderAll(){
+  var isAdmin = me.role === "admin", h = new Date().getHours();
+  var initial = me.pseudo.charAt(0).toUpperCase();
+  renderLinks();
+  $("hAdmin").hidden = !isAdmin;
+  $("miAdmin").hidden = !isAdmin;
+  $("date").textContent = frDate(Date.now(), true);
+  $("greet").textContent = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
+  $("dName").textContent = me.pseudo;
+  $("dWho").textContent = me.pseudo;
+  $("dWhoRole").textContent = (isAdmin ? "Administrateur" : "Client") + " · " + me.acct + (me.dc ? " · Discord : " + me.dc.name : "");
+  $("eye").innerHTML = HIDE ? EYE_OFF : EYE;
+  $("eye").setAttribute("aria-pressed", String(HIDE));
+  $("eye").setAttribute("aria-label", HIDE ? "Afficher les soldes" : "Masquer les soldes");
+  var rate = String(Math.round(CFG.savRate * 1000) / 10).replace(".", ",");
+  $("wTotal").textContent = bal(me.bal + me.sav);
+  $("wSub").textContent = "dont " + bal(me.sav) + " en épargne";
+  $("tCur").textContent = bal(me.bal);
+  $("tSav").textContent = bal(me.sav);
+  $("hAcct").textContent = me.acct;
+  $("hRate").textContent = "+" + rate + " % par jour";
+  $("loanBanner").hidden = !me.loan;
+  if(me.loan) $("loanBannerTxt").textContent = "Reste " + bal(me.loan.total - me.loan.paid) + " · mensualité " + money(me.loan.pay);
+  opsGroups($("homeOps"), me.ops, 5);
+  $("mAcct").textContent = me.acct;
+  $("mBal").textContent = bal(me.bal);
+  $("mSav").textContent = bal(me.sav);
+  $("mRate").textContent = "+" + rate + " % / jour";
+  opsGroups($("allOps"), me.ops, 100, opFilter);
+  $("pAvail").textContent = bal(me.bal);
+  renderRecent();
+  renderCard();
+}
+function showApp(m){
+  me = m;
+  tset("fl_seen", "1");
+  $("auth").hidden = true;
+  $("app").hidden = false;
+  renderAll();
+  goPage("home");
+  enforceLinks();
+}
+function goPage(p){
+  if(p === "admin" && (!me || me.role !== "admin")) p = "home";
+  curTab = p;
+  ["home", "accts", "pay", "cards", "more", "admin"].forEach(function(x){
+    $("page" + x.charAt(0).toUpperCase() + x.slice(1)).hidden = x !== p;
+  });
+  document.querySelectorAll(".tb").forEach(function(b){
+    var on = b.getAttribute("data-go") === (p === "admin" ? "more" : p);
+    if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  $("hSub").textContent = TITLES[p];
+  if(p === "admin") loadAdmin();
+  if(p === "cards") ensureCard();
+  if(p === "pay") setMsg("payMsg", "");
+  if(me && p !== "admin") refresh();
+  window.scrollTo(0, 0);
+}
+function toAuth(message){
+  tset("fl_token", null); token = null; me = null;
+  $("app").hidden = true; $("auth").hidden = false;
+  document.querySelectorAll(".modal").forEach(function(m){ m.hidden = true });
+  selectTab("tabLogin");
+  setMsg("lMsg", message || "");
+}
+/* Relit le compte (pour voir les virements reçus) */
+async function refresh(){
+  if(!me || !token || $("app").hidden) return;
+  var r = await api("GET", "me");
+  if(r.status === 401){ toAuth("Session expirée. Reconnecte-toi."); return }
+  if(r.status === 200 && me){ me = r.json; renderAll() }
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) refresh() });
+setInterval(refresh, 30000);
+
+/* Une action du client : met à jour me, ou affiche l'erreur */
+async function act(path, body, msgId){
+  var r = await api("POST", path, body);
+  if(r.status === 401 && path !== "login"){ toAuth("Session expirée. Reconnecte-toi."); return null }
+  if(r.status !== 200){ if(msgId) setMsg(msgId, r.json.error || "Erreur."); return null }
+  me = r.json;
+  renderAll();
+  return r.json;
+}
+
+/* Comptes */
+$("copyAcct").onclick = function(){ copyText(me.acct, "Numéro de compte copié") };
+$("opFilter").addEventListener("click", function(e){
+  var b = e.target.closest("[data-f]");
+  if(!b) return;
+  opFilter = b.getAttribute("data-f");
+  document.querySelectorAll("#opFilter button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)) });
+  opsGroups($("allOps"), me.ops, 100, opFilter);
+});
+
+/* Virement */
+var draft = null;
+function renderRecent(){
+  var box = $("pRecent"), seen = {}, names = [];
+  me.ops.forEach(function(o){
+    var m = /^Virement à ([^·]+?)(?: · .*)?$/.exec(o.l);
+    if(m && !seen[m[1]] && names.length < 4){ seen[m[1]] = 1; names.push(m[1]) }
+  });
+  box.innerHTML = "";
+  names.forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "pill";
+    b.innerHTML = '<b></b><span></span>';
+    b.firstChild.textContent = n.charAt(0).toUpperCase();
+    b.lastChild.textContent = n;
+    b.onclick = function(){ $("pTo").value = n; $("pAmt").focus() };
+    box.appendChild(b);
+  });
+}
+function payState(s){ $("payConfirm").hidden = s !== "confirm"; $("payDone").hidden = s !== "done" }
+$("payForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var to = $("pTo").value.trim(), a = Math.floor(+$("pAmt").value), lab = $("pLabel").value.trim();
+  if(!to){ setMsg("payMsg", "Indique le bénéficiaire (pseudo ou numéro de compte)."); return }
+  if(to.toLowerCase() === me.pseudo.toLowerCase() || to.toUpperCase() === me.acct){ setMsg("payMsg", "Tu ne peux pas t'envoyer un virement à toi-même."); return }
+  if(!(a > 0)){ setMsg("payMsg", "Indique un montant supérieur à 0."); return }
+  if(a > me.bal){ setMsg("payMsg", "Solde insuffisant : tu as " + money(me.bal) + " sur ton compte courant."); return }
+  setMsg("payMsg", "");
+  draft = {to:to, a:a, lab:lab};
+  $("pcAmt").textContent = money(a);
+  $("pcTo").textContent = to;
+  $("pcLabel").textContent = lab || "Aucun";
+  $("pcFrom").textContent = "Compte courant";
+  $("pcAfter").textContent = bal(me.bal - a);
+  setMsg("pcMsg", "");
+  payState("confirm");
+  openModal("payModal");
+});
+$("payGo").onclick = async function(){
+  if(!draft) return;
+  var btn = $("payGo");
+  btn.disabled = true;
+  var r = await act("transfer", {to:draft.to, amount:draft.a, label:draft.lab}, "pcMsg");
+  btn.disabled = false;
+  if(!r) return;
+  $("psTxt").textContent = money(draft.a) + " envoyés à " + (r.sentTo || draft.to) + ".";
+  payState("done");
+  $("payForm").reset();
+  draft = null;
+};
+$("payEnd").onclick = function(){ closeModal($("payModal")); goPage("home") };
+
+/* Épargne */
+function renderSav(){
+  $("sSav").textContent = money(me.sav);
+  $("sCur").textContent = money(me.bal);
+  $("savNote").textContent = "L'épargne rapporte " + String(Math.round(CFG.savRate * 1000) / 10).replace(".", ",") + " % d'intérêts par jour réel, ajoutés tout seuls.";
+  $("sAmt").value = "";
+  setMsg("savMsg", "");
+}
+async function savMove(dir){
+  var a = Math.floor(+$("sAmt").value);
+  if(!(a > 0)){ setMsg("savMsg", "Indique un montant supérieur à 0."); return }
+  setMsg("savMsg", "");
+  var r = await act("savings", {dir:dir, amount:a}, "savMsg");
+  if(!r) return;
+  $("sSav").textContent = money(me.sav);
+  $("sCur").textContent = money(me.bal);
+  $("sAmt").value = "";
+  setMsg("savMsg", "Virement effectué : " + money(a) + ".", true);
+}
+$("savIn").onclick = function(){ savMove("in") };
+$("savOut").onclick = function(){ savMove("out") };
+
+/* Prêts */
+function loanPreview(){
+  var a = +$("lAmt").value, m = +$("lMonths").value, c = bank.loanCalc(a, m, CFG.loanRate);
+  $("lAmount").textContent = money(a);
+  $("lMonthsOut").textContent = m + " mois";
+  $("lPay").textContent = money(c.pay);
+  $("lInt").textContent = money(c.interest);
+  $("lTot").textContent = money(c.total);
+}
+function renderLoan(){
+  setMsg("loanMsg", "");
+  var has = !!me.loan;
+  $("loanNew").hidden = has;
+  $("loanCur").hidden = !has;
+  if(has){
+    var L = me.loan;
+    $("cBorrowed").textContent = money(L.amount);
+    $("cLeft").textContent = money(L.total - L.paid);
+    $("cPay").textContent = money(L.pay);
+    $("cCount").textContent = (L.months - L.done) + " sur " + L.months;
+  } else {
+    $("lAmt").max = Math.max(100, CFG.maxLoan);
+    if(+$("lAmt").value > CFG.maxLoan) $("lAmt").value = CFG.maxLoan;
+    $("loanNote").textContent = "Taux de " + String(Math.round(CFG.loanRate * 1000) / 10).replace(".", ",") + " % par an. Un seul prêt à la fois. L'argent est ajouté tout de suite à ton solde.";
+    loanPreview();
+  }
+}
+["lAmt", "lMonths"].forEach(function(id){ $(id).addEventListener("input", loanPreview) });
+$("loanAsk").onclick = async function(){
+  var a = +$("lAmt").value;
+  var r = await act("loan/request", {amount:a, months:+$("lMonths").value}, "loanMsg");
+  if(!r) return;
+  renderLoan();
+  setMsg("loanMsg", "Prêt accordé : " + money(a) + " ajoutés à ton solde.", true);
+};
+$("loanPay").onclick = async function(){
+  var before = me.loan;
+  var r = await act("loan/pay", {}, "loanMsg");
+  if(!r) return;
+  renderLoan();
+  setMsg("loanMsg", me.loan ? "Mensualité payée : " + money(before.pay) + "." : "Prêt remboursé en totalité.", true);
+};
+
+/* Carte bancaire */
+var cardShown = false;
+function renderCard(){
+  if(!me.card){ $("cNum").textContent = "•••• •••• •••• ••••"; $("cName").textContent = me.pseudo.toUpperCase(); $("cExp").textContent = "--/--"; return }
+  var groups = me.card.num.match(/.{1,4}/g);
+  $("cNum").textContent = cardShown ? groups.join(" ") : "•••• •••• •••• " + groups[groups.length - 1];
+  $("cName").textContent = me.pseudo.toUpperCase();
+  $("cExp").textContent = me.card.exp;
+  $("cardShow").textContent = cardShown ? "Masquer le numéro" : "Afficher le numéro";
+  $("cLink").textContent = me.acct;
+  $("cBal").textContent = bal(me.bal);
+}
+async function ensureCard(){
+  if(!me.card) await act("card", {}, null);
+  renderCard();
+}
+$("cardShow").onclick = function(){ cardShown = !cardShown; renderCard() };
+$("cardCopy").onclick = function(){ if(me.card) copyText(me.card.num, "Numéro de carte copié") };
+
+/* Administration */
+var ADM = [], xUser = null, xConfirm = false;
+async function loadAdmin(){
+  setMsg("aMsg", "");
+  var r = await api("GET", "admin/users");
+  if(r.status === 401){ toAuth("Session expirée. Reconnecte-toi."); return }
+  if(r.status !== 200){ setMsg("aMsg", r.json.error || "Erreur."); return }
+  ADM = r.json.users;
+  renderAdmin();
+  var c = await api("GET", "config");
+  if(c.status === 200){
+    CFG = c.json;
+    $("gStart").value = CFG.start;
+    $("gMax").value = CFG.maxLoan;
+    $("gSav").value = Math.round(CFG.savRate * 1000) / 10;
+    $("gLoan").value = Math.round(CFG.loanRate * 1000) / 10;
+  }
+}
+function renderAdmin(){
+  var q = $("aSearch").value.trim().toLowerCase();
+  var box = $("aRows");
+  box.innerHTML = "";
+  var list = ADM.filter(function(u){ return !q || u.pseudo.toLowerCase().indexOf(q) >= 0 || u.acct.toLowerCase().indexOf(q) >= 0 || (u.rb && u.rb.name.toLowerCase().indexOf(q) >= 0) || (u.dc && u.dc.name.toLowerCase().indexOf(q) >= 0) });
+  if(!list.length){ box.innerHTML = '<p class="empty">Aucun compte trouvé.</p>'; return }
+  list.forEach(function(u){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "rowb";
+    b.innerHTML = '<div><b></b>' + (u.role === "admin" ? '<span class="badge">ADMIN</span>' : '') + '<small></small></div><span class="r"></span>';
+    b.querySelector("b").textContent = u.pseudo;
+    b.querySelector("small").textContent = u.acct + (u.rb ? " · Roblox : " + u.rb.name : "") + (u.dc ? " · Discord : " + u.dc.name : "");
+    b.querySelector(".r").textContent = money(u.bal);
+    b.onclick = function(){ openAdminUser(u.pseudo) };
+    box.appendChild(b);
+  });
+}
+$("aSearch").addEventListener("input", renderAdmin);
+
+function openAdminUser(pseudo){
+  var u = ADM.filter(function(x){ return x.pseudo === pseudo })[0];
+  if(!u) return;
+  xUser = u; xConfirm = false;
+  $("xTitle").textContent = u.pseudo;
+  $("xBal").textContent = money(u.bal);
+  $("xSav").textContent = money(u.sav);
+  $("xAcct").textContent = u.acct;
+  $("xLoan").textContent = u.loan ? "En cours" : "Aucun";
+  $("xAmt").value = ""; $("xLabel").value = ""; $("xPass").value = "";
+  $("xRole").textContent = u.role === "admin" ? "Repasser en client" : "Passer administrateur";
+  $("xDelete").textContent = "Supprimer le compte";
+  setMsg("xMsg", "");
+  openModal("admModal");
+}
+async function adminDo(path, body, okText){
+  var r = await api("POST", path, body);
+  if(r.status === 401){ toAuth("Session expirée. Reconnecte-toi."); return false }
+  if(r.status !== 200){ setMsg("xMsg", r.json.error || "Erreur."); return false }
+  var l = await api("GET", "admin/users");
+  if(l.status === 200){ ADM = l.json.users; renderAdmin() }
+  var m = await api("GET", "me");
+  if(m.status === 200){ me = m.json; renderAll() }
+  var fresh = ADM.filter(function(x){ return x.pseudo === xUser.pseudo })[0];
+  if(fresh){
+    xUser = fresh;
+    $("xBal").textContent = money(fresh.bal);
+    $("xSav").textContent = money(fresh.sav);
+    $("xLoan").textContent = fresh.loan ? "En cours" : "Aucun";
+    $("xRole").textContent = fresh.role === "admin" ? "Repasser en client" : "Passer administrateur";
+  }
+  if(okText) setMsg("xMsg", okText, true);
+  return true;
+}
+$("xAdjust").onclick = async function(){
+  var a = Math.floor(+$("xAmt").value);
+  if(!a){ setMsg("xMsg", "Indique un montant (négatif pour retirer)."); return }
+  var done = await adminDo("admin/adjust", {pseudo:xUser.pseudo, amount:a, label:$("xLabel").value}, a > 0 ? money(a) + " versés." : money(-a) + " retirés.");
+  if(done){ $("xAmt").value = ""; $("xLabel").value = "" }
+};
+$("xRole").onclick = function(){ adminDo("admin/role", {pseudo:xUser.pseudo, role:xUser.role === "admin" ? "client" : "admin"}, "Rôle modifié.") };
+$("xReset").onclick = async function(){
+  var pw = $("xPass").value;
+  if(pw.length < 4){ setMsg("xMsg", "Le mot de passe doit faire 4 caractères minimum."); return }
+  var done = await adminDo("admin/reset", {pseudo:xUser.pseudo, password:pw}, "Mot de passe réinitialisé. Donne-le au joueur.");
+  if(done) $("xPass").value = "";
+};
+$("xDelete").onclick = async function(){
+  if(!xConfirm){ xConfirm = true; $("xDelete").textContent = "Confirmer la suppression"; setMsg("xMsg", "Cette action est définitive."); return }
+  var r = await api("POST", "admin/delete", {pseudo:xUser.pseudo});
+  if(r.status !== 200){ setMsg("xMsg", r.json.error || "Erreur."); xConfirm = false; $("xDelete").textContent = "Supprimer le compte"; return }
+  closeModal($("admModal"));
+  loadAdmin();
+};
+$("cfgForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var r = await api("POST", "admin/config", {start:$("gStart").value, maxLoan:$("gMax").value, savRate:$("gSav").value, loanRate:$("gLoan").value});
+  if(r.status === 401){ toAuth("Session expirée. Reconnecte-toi."); return }
+  if(r.status !== 200){ setMsg("gMsg", r.json.error || "Erreur."); return }
+  CFG = r.json;
+  setMsg("gMsg", "Réglages enregistrés.", true);
+});
+
+/* Connexion et ouverture de compte */
+var tabs = {tabLogin:"loginForm", tabNew:"signForm"};
+function selectTab(t){
+  Object.keys(tabs).forEach(function(k){
+    var on = k === t;
+    $(k).setAttribute("aria-selected", String(on));
+    $(tabs[k]).hidden = !on;
+  });
+}
+Object.keys(tabs).forEach(function(t){ $(t).onclick = function(){ selectTab(t) } });
+
+async function submitAuth(form, path, userId, passId, msgId){
+  var btn = form.querySelector("button[type=submit]");
+  setMsg(msgId, "");
+  btn.disabled = true;
+  var r = await api("POST", path, {pseudo:$(userId).value, password:$(passId).value});
+  btn.disabled = false;
+  if(r.status !== 200){
+    var text = r.json.error || "Erreur.";
+    if(path === "login" && r.status === 401) text += " Première visite ? Ouvrez un compte dans l'autre onglet.";
+    setMsg(msgId, text);
+    return;
+  }
+  token = r.json.token;
+  tset("fl_token", token);
+  form.reset();
+  showApp(r.json.me);
+}
+$("loginForm").addEventListener("submit", function(e){ e.preventDefault(); submitAuth(this, "login", "lUser", "lPass", "lMsg") });
+$("signForm").addEventListener("submit", function(e){ e.preventDefault(); submitAuth(this, "register", "sUser", "sPass", "sMsg") });
+$("logout").onclick = async function(){
+  await api("POST", "logout", {});
+  toAuth("");
+};
+
+
+/* Comptes liés : Roblox (code dans la description) et Discord (OAuth) */
+var DISCORD_CLIENT_ID = ""; /* À remplir : ID de ton application sur discord.com/developers */
+var RB_USERS = "https://users.roproxy.com", RB_THUMBS = "https://thumbnails.roproxy.com";
+var rbCand = null, rbCode = "";
+function setAv(el, link, fallback){
+  if(link && link.avatar){ el.style.backgroundImage = 'url("' + link.avatar.replace(/"/g, "") + '")'; el.classList.add("img"); el.textContent = "" }
+  else { el.style.backgroundImage = ""; el.classList.remove("img"); el.textContent = fallback }
+}
+function renderLinks(){
+  var skin = me.rb || me.dc, ini = me.pseudo.charAt(0).toUpperCase();
+  setAv($("hAvatar"), skin, ini); setAv($("dAvatar"), skin, ini);
+  setAv($("rbAv"), me.rb, "R"); setAv($("dcAv"), me.dc, "D");
+  $("rbTxt").textContent = me.rb ? me.rb.display + " (@" + me.rb.name + ")" : "Non lié";
+  $("dcTxt").textContent = me.dc ? me.dc.display + (me.dc.name ? " (@" + me.dc.name + ")" : "") : "Non lié";
+  $("rbBtn").textContent = me.rb ? "Changer" : "Lier";
+  $("dcBtn").textContent = me.dc ? "Changer" : "Lier";
+}
+async function saveLink(kind, data){
+  var r = await api("POST", "link", {kind:kind, data:data});
+  if(r.status === 404){ toast("Le serveur ne gère pas encore les liaisons."); return false }
+  if(r.status !== 200){ toast(r.json.error || "Erreur."); return false }
+  me = r.json; renderAll(); if(data) enforceLinks(); return true;
+}
+$("rbBtn").onclick = async function(){
+  openRb(false);
+};
+$("rbFind").onclick = async function(){
+  var name = $("rbName").value.trim();
+  if(!name){ setMsg("rbMsg", "Entre ton pseudo Roblox."); return }
+  setMsg("rbMsg", "Recherche…");
+  try{
+    var r = await fetch(RB_USERS + "/v1/usernames/users", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({usernames:[name], excludeBannedUsers:true})});
+    var u = ((await r.json()).data || [])[0];
+    if(!u){ setMsg("rbMsg", "Aucun joueur Roblox trouvé avec ce pseudo."); return }
+    rbCand = u; rbCode = "ravolute-" + Math.random().toString(36).slice(2, 8);
+    $("rbFound").textContent = "Joueur trouvé : " + u.displayName + " (@" + u.name + ")";
+    $("rbCode").textContent = rbCode; $("rbStep").hidden = false; setMsg("rbMsg", "");
+  }catch(e){ setMsg("rbMsg", "Impossible de joindre Roblox. Réessaie.") }
+};
+$("rbCheck").onclick = async function(){
+  if(!rbCand) return;
+  setMsg("rbMsg", "Vérification…");
+  try{
+    var u = await (await fetch(RB_USERS + "/v1/users/" + rbCand.id, {cache:"no-store"})).json();
+    if(String(u.description || "").indexOf(rbCode) < 0){ setMsg("rbMsg", "Code introuvable dans ta description. Enregistre-la sur Roblox puis réessaie."); return }
+    var t = await (await fetch(RB_THUMBS + "/v1/users/avatar-headshot?userIds=" + rbCand.id + "&size=150x150&format=Png&isCircular=false")).json();
+    var img = t.data && t.data[0] && t.data[0].imageUrl;
+    if(!img){ setMsg("rbMsg", "Skin introuvable. Réessaie dans un instant."); return }
+    if(await saveLink("rb", {id:String(rbCand.id), name:u.name, display:u.displayName || u.name, avatar:img})){ $("rbModal").hidden = true; toast("Roblox lié ✓"); enforceLinks() }
+  }catch(e){ setMsg("rbMsg", "Impossible de joindre Roblox. Réessaie.") }
+};
+$("dcBtn").onclick = async function(){
+  if(!DISCORD_CLIENT_ID){ toast("Discord pas encore configuré (ID d'application manquant)."); return }
+  discordGo();
+};
+function discordGo(){
+  location.href = "https://discord.com/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID + "&response_type=token&scope=identify&redirect_uri=" + encodeURIComponent(location.origin + location.pathname);
+}
+function openRb(forced){
+  $("rbStep").hidden = true; setMsg("rbMsg", ""); $("rbName").value = "";
+  $("rbReq").hidden = !forced; $("rbClose").hidden = !!forced; $("rbOut").hidden = !forced;
+  openModal("rbModal");
+}
+/* Liaisons obligatoires : Roblox d'abord, puis Discord si l'application Discord est configurée */
+function enforceLinks(){
+  if(!me) return;
+  if(!me.rb){ $("dcModal").hidden = true; openRb(true) }
+  else if(DISCORD_CLIENT_ID && !me.dc){ $("rbModal").hidden = true; $("dcModal").hidden = false }
+  else { $("dcModal").hidden = true }
+}
+$("rbOut").onclick = $("dcOut").onclick = function(){ $("rbModal").hidden = true; $("dcModal").hidden = true; $("logout").click() };
+$("dcGo").onclick = discordGo;
+async function discordReturn(){
+  var m = /access_token=([^&]+)/.exec(location.hash);
+  if(!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if(!me){ return }
+  try{
+    var u = await (await fetch("https://discord.com/api/users/@me", {headers:{authorization:"Bearer " + m[1]}})).json();
+    if(!u.id) throw 0;
+    var av = u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=128" : "https://cdn.discordapp.com/embed/avatars/" + (Number(u.id.slice(-4)) % 5) + ".png";
+    if(await saveLink("dc", {id:u.id, name:u.username, display:u.global_name || u.username, avatar:av})) toast("Discord lié ✓");
+  }catch(e){ toast("Liaison Discord impossible.") }
+}
+
+/* Démarrage : le site cherche d'abord le serveur en ligne, sinon il passe en mode local */
+(async function boot(){
+  try{
+    var r = await fetch("/api/ping", {cache:"no-store"});
+    var j = await r.json();
+    if(j && j.ok === true) MODE = "remote";
+  }catch(e){}
+  var c = await api("GET", "config");
+  if(c.status === 200) CFG = c.json;
+  $("startAmt").textContent = money(CFG.start);
+  $("authNote").textContent = MODE === "remote"
+    ? "Notez bien votre mot de passe : sans e-mail, il ne peut pas être récupéré (un administrateur peut le réinitialiser). Votre compte est enregistré en ligne et se retrouve sur tous vos appareils."
+    : "Mode local : votre compte reste sur cet appareil, car ce site n'est pas relié au serveur de la banque. N'utilisez jamais un vrai mot de passe.";
+  if(token){
+    var m = await api("GET", "me");
+    if(m.status === 200){ showApp(m.json); discordReturn(); return }
+    tset("fl_token", null); token = null;
+  }
+  if(/access_token=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  $("auth").hidden = false;
+  selectTab(tget("fl_seen") ? "tabLogin" : "tabNew");
+})();
+</script>
+
+</body></html>
